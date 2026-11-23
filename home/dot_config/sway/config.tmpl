@@ -103,6 +103,7 @@ bindsym --no-repeat $mod+Ctrl+v exec $HOME/.config/sway/scripts/toggle_clipboard
 bindsym $mod+n exec dunstctl close
 bindsym $mod+Shift+n exec dunstctl close-all
 bindsym --no-repeat $mod+Shift+d exec $HOME/.config/waybar/scripts/dunst-dnd.sh --toggle
+bindsym --no-repeat $mod+Ctrl+b exec pkill -SIGUSR1 waybar
 
 bindsym --no-repeat $mod+Shift+t exec $HOME/.local/bin/palette-mode toggle
 

@@ -52,6 +52,7 @@ marked in the tables below.
 | `$mod+Shift+x`                                                            | Lock the screen immediately                                                                      |
 | `$mod+Shift+i`                                                            | Toggle the idle / sleep inhibitor                                                                |
 | `$mod+Shift+d`                                                            | Toggle Do Not Disturb                                                                            |
+| `$mod+Ctrl+b`                                                             | Toggle the top status bar (Waybar on `thinkpad`, Polybar on `optiplex`)                          |
 | `$mod+n` / `$mod+Shift+n`                                                 | Close the latest / all `dunst` notifications                                                     |
 | `$mod+Shift+c`                                                            | Reload the window manager (and restart Polybar on `optiplex`)                                    |
 | `$mod+Shift+BackSpace` / `$mod+Shift+r` / `$mod+Shift+z` / `$mod+Shift+e` | Power off / reboot / suspend / log out; see [Pickers](pickers.md#power-actions) for confirmation |

@@ -103,6 +103,7 @@ bindsym --release $mod+grave exec $HOME/.config/i3/scripts/toggle_drop_term.sh
 bindsym $mod+n exec dunstctl close
 bindsym $mod+Shift+n exec dunstctl close-all
 bindsym --release $mod+Shift+d exec $HOME/.config/polybar/scripts/dunst-dnd.sh --toggle
+bindsym --release $mod+Ctrl+b exec --no-startup-id polybar-msg cmd toggle
 
 bindsym --release $mod+Shift+t exec --no-startup-id $HOME/.local/bin/palette-mode toggle
 
