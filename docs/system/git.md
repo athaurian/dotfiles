@@ -25,6 +25,32 @@ Credentials are delegated to the GitHub CLI.
 | `github.com`      | `gh`                |
 | `gist.github.com` | `gh`                |
 
+### Passphrase cache
+
+`gpg-agent` stores passphrases in memory so that repeated signatures do not
+require a fresh pinentry prompt. The cache settings are stored in
+`~/.gnupg/gpg-agent.conf`, which chezmoi deploys from
+`home/private_dot_gnupg/private_gpg-agent.conf`.
+
+| Setting                 | Value  | Effect                                                |
+| :---------------------- | :----- | :---------------------------------------------------- |
+| `default-cache-ttl`     | `3600` | Expires an OpenPGP passphrase after 3600 idle seconds |
+| `max-cache-ttl`         | `3600` | Caps the OpenPGP cache lifetime at 3600 seconds       |
+| `default-cache-ttl-ssh` | `3600` | Expires an SSH key passphrase after 3600 idle seconds |
+| `max-cache-ttl-ssh`     | `3600` | Caps the SSH key cache lifetime at 3600 seconds       |
+
+- **Source.** The managed file is
+  `home/private_dot_gnupg/private_gpg-agent.conf`, deployed to
+  `~/.gnupg/gpg-agent.conf`.
+- **Permissions.** The `private_` attributes deploy the directory as mode `0700`
+  and the file as mode `0600`.
+- **Contents.** The file stores only cache lifetimes. It contains no key
+  material and does not select a pinentry program.
+- **Activation.** `gpgconf --reload gpg-agent` applies a change, otherwise the
+  next agent start does.
+- **Packages.** `gnupg` installs the agent binary and `pinentry` installs the
+  prompt program.
+
 ## Defaults
 
 The following settings define the repository workflow. Rebasing preserves a
