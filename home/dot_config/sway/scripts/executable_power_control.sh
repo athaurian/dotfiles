@@ -4,10 +4,7 @@ set -eu
 action="${1:-}"
 
 case "$action" in
-poweroff) cmd="systemctl poweroff" ;;
-reboot) cmd="systemctl reboot" ;;
-suspend) cmd="$HOME/.config/sway/scripts/lock.sh --now; systemctl suspend" ;;
-logout) cmd="systemctl --user stop sway-session.target; swaymsg exit" ;;
+poweroff | reboot | suspend | logout) ;;
 *)
 	echo "Usage: $0 <poweroff|reboot|suspend|logout>" >&2
 	exit 1
@@ -16,6 +13,8 @@ esac
 
 # shellcheck source=lib_runtime.sh
 . "$HOME/.local/lib/lib_runtime.sh"
+# shellcheck source=lib_session.sh
+. "$HOME/.local/lib/lib_session.sh"
 . "$(dirname -- "$0")/lib_confirm.sh"
 
 state_file="$(runtime_dir)/confirm_action"
@@ -51,5 +50,26 @@ if [ -f "$state_file" ] && [ "$(cat "$state_file")" = "$action" ]; then
 fi
 
 if [ "$choice" = "yes" ]; then
-	sh -c "$cmd"
+	case "$action" in
+	poweroff)
+		session_save
+		systemctl poweroff
+		;;
+	reboot)
+		session_save
+		systemctl reboot
+		;;
+	suspend)
+		if ! "$HOME/.config/sway/scripts/lock.sh" --now --wait-ready; then
+			session_notify "Suspend cancelled" "The screen could not be locked."
+			exit 1
+		fi
+		systemctl suspend
+		;;
+	logout)
+		session_save
+		systemctl --user stop sway-session.target || true
+		swaymsg exit
+		;;
+	esac
 fi

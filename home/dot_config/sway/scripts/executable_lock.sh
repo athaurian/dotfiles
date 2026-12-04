@@ -5,13 +5,18 @@ set -eu
 . "$HOME/.local/lib/lib_runtime.sh"
 
 immediate=0
-if [ "$#" -gt 0 ] && [ "$1" = "--now" ]; then
-	immediate=1
+wait_ready=0
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+	--now) immediate=1 ;;
+	--wait-ready) wait_ready=1 ;;
+	*) break ;;
+	esac
 	shift
-fi
+done
 
-# Suspend waits for this script to return. This path shows no warning and
-# has no delay.
+# Suspend waits for this script to return. The immediate path skips this
+# warning and delay, but may run the bounded readiness check.
 if [ "$immediate" -eq 0 ]; then
 	# Every dunst and notify call runs under a timeout to keep a hanging
 	# daemon from blocking suspend.
@@ -63,6 +68,21 @@ swaylock --image "$lockimg" "$@" &
 lock_pid=$!
 # Kill the locker on a signal. Then wait returns and cleanup runs.
 trap 'pkill -x -u "$(id -u)" swaylock 2>/dev/null || true' TERM INT
+
+# swaylock-effects has no readiness notification. Require the locker to stay
+# alive through a bounded startup window so a failed lock can cancel suspend.
+if [ "$wait_ready" -eq 1 ]; then
+	ready_checks=0
+	while [ "$ready_checks" -lt 10 ]; do
+		sleep 0.1
+		ready_checks=$((ready_checks + 1))
+		if ! kill -0 "$lock_pid" 2>/dev/null; then
+			wait "$lock_pid" 2>/dev/null || true
+			cleanup
+			exit 1
+		fi
+	done
+fi
 
 if [ "$immediate" -eq 1 ]; then
 	# Suspend waits for this script to return, so a background poller waits

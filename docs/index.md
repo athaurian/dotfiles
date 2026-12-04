@@ -39,9 +39,10 @@ The remaining pages can be read independently once these three are understood.
 | [Shell](desktop/shell.md)                                       | Environment defaults, Vi readline mode, cache paths, and non-obvious aliases      |
 | [Applications](desktop/applications.md)                         | Theme hooks, DND bypass rules, Fontconfig priorities, and app workarounds         |
 | [Desktop entries](desktop/desktop-entries.md)                   | Local `.desktop` overrides for TUI tools, Qt6 theming, and Java tiling fixes      |
-| [Pickers](desktop/pickers.md)                                   | Application launcher, power confirmation menus, and clipboard history             |
+| [Pickers](desktop/pickers.md)                                   | Application launcher, power menus, login restore, and clipboard history           |
 | [Status bar](desktop/statusbar.md)                              | Waybar and Polybar modules, polling fallbacks, and the 1366px width patch         |
 | [Screenshots, lock, and idle](desktop/screenshots-lock-idle.md) | Capture shortcuts, lock screens, and idle inhibition                              |
+| [Session manager](desktop/session-manager.md)                   | Saving and restoring the desktop session at login                                 |
 | [Themes](desktop/theming.md)                                    | Live mode switching (`$mod+Shift+t`) and state persistence                        |
 | [Wallpapers](desktop/wallpapers.md)                             | The `sw` rotator, [Hald CLUT](glossary.md#hald-clut) recoloring, and cache layout |
 

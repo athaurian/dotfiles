@@ -1,9 +1,9 @@
 # Pickers
 
-Application launching, session power actions, and clipboard history use
-keyboard-controlled popups. The launcher and power menus use the dialog program
-selected for each machine. In contrast, the clipboard picker is a `kitty` window
-driven by `fzf`. The
+Application launching, session power actions, login session restore, and
+clipboard history use keyboard-controlled popups. The launcher, power menus, and
+login restore prompt use the dialog program selected for each machine. In
+contrast, the clipboard picker is a `kitty` window driven by `fzf`. The
 [machine comparison](../machines.md#differences-between-thinkpad-and-optiplex)
 lists the full set of per-host choices.
 
@@ -39,8 +39,9 @@ removes it when the menu closes.
   <img src="../images/picker-poweroff.webp#only-dark" alt="A power-off confirmation dialog in dark mode with yes and no options.">
 </figure>
 
-Destructive session actions require confirmation. Locking is non-destructive and
-is therefore immediate. The menu uses the per-machine dialog program.
+Power off, reboot, and logout require confirmation and save the session before
+they run, as described in [Session manager](session-manager.md). Locking is
+non-destructive and immediate. The menu uses the per-machine dialog program.
 
 | Binding                | Action    | Confirmation  |
 | :--------------------- | :-------- | :------------ |
@@ -49,6 +50,13 @@ is therefore immediate. The menu uses the per-machine dialog program.
 | `$mod+Shift+z`         | Suspend   | Yes / No menu |
 | `$mod+Shift+e`         | Log out   | Yes / No menu |
 | `$mod+Shift+x`         | Lock      | None          |
+
+## Session restore
+
+At login, the prompt asks whether to restore the saved session or start fresh.
+It uses the per-machine dialog program and waits three seconds before starting
+fresh. The prompt is skipped when the saved state has no restorable content. See
+[Session manager](session-manager.md).
 
 ## Clipboard history
 
