@@ -1,6 +1,6 @@
 [misc]
 pre_sudo = true
-no_self_update = true
+disable = ["self_update"]
 cleanup = true
 
 [pre_commands]
