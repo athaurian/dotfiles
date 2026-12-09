@@ -13,23 +13,20 @@ shopt -s cmdhist 2>/dev/null || true
 
 set -o vi
 bind -x '"\C-l": clear'
-PROMPT_COMMAND='EXIT_CODE=$?; history -a'
+PROMPT_COMMAND="EXIT_CODE=\$?; history -a${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 PS1='\[\e[1;32m\]\u@\h \[\e[1;34m\]\w\[\e[0m\] $(if [ $EXIT_CODE -ne 0 ]; then echo "\[\e[1;31m\]($EXIT_CODE)\[\e[0m\]"; fi)\n\$ '
-case ":$PATH:" in
-*":$HOME/.local/bin:"*) ;;
-*) export PATH="$HOME/.local/bin:$PATH" ;;
-esac
-case ":$PATH:" in
-*":$HOME/.local/share/nvim/mason/bin:"*) ;;
-*) export PATH="$HOME/.local/share/nvim/mason/bin:$PATH" ;;
-esac
+path_prepend() {
+	case ":$PATH:" in
+	*":$1:"*) ;;
+	*) export PATH="$1:$PATH" ;;
+	esac
+}
+path_prepend "$HOME/.local/bin"
+path_prepend "$HOME/.local/share/nvim/mason/bin"
+path_prepend "$HOME/.bun/bin"
+path_prepend "$HOME/.local/opt/bin"
 
 export PYTHONPYCACHEPREFIX="$HOME/.cache/python"
-
-case ":$PATH:" in
-*":$HOME/.bun/bin:"*) ;;
-*) export PATH="$HOME/.bun/bin:$PATH" ;;
-esac
 
 if command -v zoxide >/dev/null 2>&1; then
 	eval "$(zoxide init bash)"
