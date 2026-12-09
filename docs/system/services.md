@@ -70,19 +70,29 @@ lookup, which keeps the daemons themselves from making any network request.
 
 ## Unit overview
 
-| Unit                              | Machine    | Purpose                                                                 |
-| :-------------------------------- | :--------- | :---------------------------------------------------------------------- |
-| `awww-daemon.service`             | `thinkpad` | Wallpaper daemon used by [`sw`](../desktop/wallpapers.md)               |
-| `cliphist.service`                | `thinkpad` | Watches the Wayland clipboard (`wl-paste --watch cliphist store`)       |
-| `polkit-agent.service`            | Both       | Authentication agent (`wrapper_polkit.sh`)                              |
-| `syncthing.service`               | Both       | Enables the distro-provided Syncthing user unit                         |
-| `swayidle-unlocked.service`       | `thinkpad` | Normal session idle and lock timeouts                                   |
-| `swayidle-locked.service`         | `thinkpad` | Short DPMS display-off timeout while locked                             |
-| `wlsunset.service`                | `thinkpad` | Color-temperature adjustment using generated data                       |
-| `redshift.service`                | `optiplex` | Color-temperature adjustment using generated data                       |
-| `wlsunset-env.service`            | Both       | Generates `~/.config/wlsunset.env` for `wlsunset` and `redshift`        |
-| `calibre-sync.service` / `.timer` | `thinkpad` | Syncs `~/Library` to Google Drive (see [Calibre sync](calibre-sync.md)) |
-| `calibre-sync-netmon.service`     | `thinkpad` | Starts a sync shortly after NetworkManager reconnects                   |
+| Unit                               | Machine    | Purpose                                                                 |
+| :--------------------------------- | :--------- | :---------------------------------------------------------------------- |
+| `awww-daemon.service`              | `thinkpad` | Wallpaper daemon used by [`sw`](../desktop/wallpapers.md)               |
+| `cliphist.service`                 | `thinkpad` | Watches the Wayland clipboard (`wl-paste --watch cliphist store`)       |
+| `polkit-agent.service`             | Both       | Authentication agent (`wrapper_polkit.sh`)                              |
+| `syncthing.service`                | Both       | Enables the distro-provided Syncthing user unit                         |
+| `swayidle-unlocked.service`        | `thinkpad` | Normal session idle and lock timeouts                                   |
+| `swayidle-locked.service`          | `thinkpad` | Short DPMS display-off timeout while locked                             |
+| `wlsunset.service`                 | `thinkpad` | Color-temperature adjustment using generated data                       |
+| `redshift.service`                 | `optiplex` | Color-temperature adjustment using generated data                       |
+| `wlsunset-env.service`             | Both       | Generates `~/.config/wlsunset.env` for `wlsunset` and `redshift`        |
+| `calibre-sync.service` / `.timer`  | `thinkpad` | Syncs `~/Library` to Google Drive (see [Calibre sync](calibre-sync.md)) |
+| `calibre-sync-netmon.service`      | `thinkpad` | Starts a sync shortly after NetworkManager reconnects                   |
+| `chezmoi-drift.service` / `.timer` | Both       | Classifies configuration drift and feeds the status bar                 |
+
+## Drift monitoring
+
+`chezmoi-drift.service` runs on a 15-minute timer and classifies how the
+deployed files differ from the source tree. It writes one state file and
+notifies only when the set of drifted items changes, so an unresolved item does
+not repeat on every run. Both status bars read the state file and open the
+review menu on click. [Tools](tools.md#chezmoi-drift) lists the categories and
+commands.
 
 ## Inspecting units
 

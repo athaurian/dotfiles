@@ -74,6 +74,44 @@ The location sources are tried in this order:
 | `2`       | No location source succeeded (existing `wlsunset.env` is left unmodified) |
 | `3`       | Output path is inside a Git or `chezmoi` source tree                      |
 
+## `chezmoi-drift`
+
+The drift manager detects configuration drift, keeps it visible, and opens a
+review path.
+
+### Files and consumers
+
+| Property    | Value                                                         |
+| :---------- | :------------------------------------------------------------ |
+| State       | `~/.local/state/chezmoi-drift/state.json`                     |
+| Timer       | `chezmoi-drift.timer`, every 15 minutes, missed runs catch up |
+| Bar modules | `custom/drift` in Waybar and Polybar                          |
+
+### Commands
+
+| Command                      | Action                                                     |
+| :--------------------------- | :--------------------------------------------------------- |
+| `check`                      | Re-scan, update the state, and notify when the set changed |
+| `status`                     | Print the current drift grouped by kind                    |
+| `bar waybar` / `bar polybar` | Print one status bar line from the saved state             |
+| `review`                     | Open the fuzzel or rofi menu with per-file actions         |
+
+### Classification
+
+Each item is classified by what `chezmoi apply` would do and what it would risk.
+
+| Kind                          | Meaning                                                    | Apply effect        |
+| :---------------------------- | :--------------------------------------------------------- | :------------------ |
+| Pending update                | Source changed since the last apply                        | Safe to apply       |
+| Local edit                    | Destination changed since the last apply                   | Overwrites the edit |
+| Local edit and pending update | Both changed                                               | Conflict, review    |
+| Pending creation or removal   | Target added or deleted in the source                      | Creates or removes  |
+| Unmanaged file                | Text file in a managed directory that chezmoi does not own | Adopt or move out   |
+| Syncthing conflict            | A `*.sync-conflict-*` copy in the source tree              | Resolve by hand     |
+
+The unmanaged scan ignores symlinks, caches, and ELF binaries, so it reports
+only files that need a decision.
+
 ## Session wrappers (`wrapper_browser.sh` and `wrapper_polkit.sh`)
 
 Neither the compositors nor the systemd user units should hardcode

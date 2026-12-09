@@ -54,6 +54,9 @@ jobs:
       - name: Check the wlsunset location script
         run: make check-wlsunset
 
+      - name: Check the drift manager
+        run: make check-drift
+
       - name: Check the prettier-math wrapper
         run: make check-prettier-math
 

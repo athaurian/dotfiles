@@ -9,6 +9,7 @@
     "cpu",
     "memory",
     "custom/updates",
+    "custom/drift",
     "custom/separator",
     "pulseaudio",
     "battery",
@@ -79,6 +80,14 @@
     "restart-interval": 5,
     "tooltip": true,
     "on-click": "~/.local/bin/toggle-topgrade",
+  },
+  "custom/drift": {
+    "exec": "~/.local/bin/chezmoi-drift bar waybar",
+    "return-type": "json",
+    "interval": 60,
+    "hide-empty-text": true,
+    "tooltip": true,
+    "on-click": "~/.local/bin/chezmoi-drift review",
   },
   "custom/separator": {
     "format": "|",

@@ -24,7 +24,7 @@ font-3 = {{ .fonts.nerd }}:size=10;2
 font-4 = {{ .fonts.cjk }}:size=10;2
 modules-left = xworkspaces i3mode custom/mpris
 modules-center = custom/window
-modules-right = cpu memory custom/updates separator pulseaudio systray date separator custom/dnd
+modules-right = cpu memory custom/updates custom/drift separator pulseaudio systray date separator custom/dnd
 cursor-click = pointer
 enable-ipc = true
 
@@ -102,6 +102,13 @@ type = custom/script
 exec = ~/.config/polybar/scripts/updates.sh
 tail = true
 click-left = ~/.local/bin/toggle-topgrade
+
+[module/custom/drift]
+type = custom/script
+exec = ~/.local/bin/chezmoi-drift bar polybar
+interval = 60
+click-left = ~/.local/bin/chezmoi-drift review
+format-foreground = ${colors.blue}
 
 [module/separator]
 type = custom/text

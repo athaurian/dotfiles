@@ -15,6 +15,8 @@ CALIBRE_FILES := home/dot_local/bin/executable_calibre-drive-sync \
 	home/dot_local/bin/tests/test_calibre_drive_sync.py
 WLSUNSET_FILES := home/dot_local/bin/executable_wlsunset-location \
 	home/dot_local/bin/tests/test_wlsunset_location.py
+DRIFT_FILES := home/dot_local/bin/executable_chezmoi-drift \
+	home/dot_local/bin/tests/test_chezmoi_drift.py
 LAUNCHER_WAYLAND_SRC := home/.local/share/launcher-dim/launcher_dim_wayland.c
 LAUNCHER_X11_SRC := home/.local/share/launcher-dim/launcher_dim_x11.c
 LAUNCHER_XML := home/.local/share/launcher-dim/wlr-layer-shell-unstable-v1.xml
@@ -32,7 +34,7 @@ META_LUA_FILES := $(sort $(shell find meta -type f -name '*.lua'))
 META_MYPY := uv run --with mypy --with numpy --with pillow --with types-Pillow mypy
 PROBE_FILES := meta/probe.lua meta/probe_pills.lua meta/probe_backdrop.lua
 
-.PHONY: help format lint format-md lint-md palette light dark check check-mpris check-sw check-config check-shell check-wm check-nvim check-probe check-calibre check-wlsunset check-prettier-math check-launcher check-meta check-fonts shots site social
+.PHONY: help format lint format-md lint-md palette light dark check check-mpris check-sw check-config check-shell check-wm check-nvim check-probe check-calibre check-wlsunset check-drift check-prettier-math check-launcher check-meta check-fonts shots site social
 
 .DEFAULT_GOAL := help
 
@@ -48,6 +50,7 @@ help:
 	@echo "  check-sw          - Ruff + mypy + tests for the sw wallpaper utility"
 	@echo "  check-calibre     - Ruff + mypy + tests for the calibre sync scripts"
 	@echo "  check-wlsunset    - Ruff + mypy + tests for the wlsunset location script"
+	@echo "  check-drift       - Ruff + mypy + tests for the drift manager"
 	@echo "  check-prettier-math  - Run the prettier-math regression corpus"
 	@echo "  check-launcher    - Compile-check the launcher dim helper"
 	@echo "  check-meta        - Ruff + stylua + mypy for the repository tooling in meta/"
@@ -90,7 +93,7 @@ define check_python
 endef
 
 # check-shell renders the templates, which needs the generated palette data.
-check: palette check-mpris check-sw check-calibre check-wlsunset check-prettier-math check-meta check-shell check-wm check-nvim check-launcher check-fonts
+check: palette check-mpris check-sw check-calibre check-wlsunset check-drift check-prettier-math check-meta check-shell check-wm check-nvim check-launcher check-fonts
 	@echo "check passed"
 
 check-mpris:
@@ -105,6 +108,8 @@ check-calibre:
 check-wlsunset:
 	$(call check_python,$(WLSUNSET_FILES),home/dot_local/bin/executable_wlsunset-location,home/dot_local/bin/tests/test_wlsunset_location.py)
 
+check-drift:
+	$(call check_python,$(DRIFT_FILES),home/dot_local/bin/executable_chezmoi-drift,home/dot_local/bin/tests/test_chezmoi_drift.py)
 
 check-prettier-math:
 	uv run python3 -u tests/prettier-math/run.py

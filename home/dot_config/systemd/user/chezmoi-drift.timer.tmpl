@@ -1,0 +1,11 @@
+[Unit]
+Description=Check chezmoi drift every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+RandomizedDelaySec=30s
+Persistent=true
+Unit=chezmoi-drift.service
+
+[Install]
+WantedBy={{ if eq .chezmoi.hostname "optiplex" }}i3{{ else }}sway{{ end }}-session.target

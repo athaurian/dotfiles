@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""Categorized chezmoi drift checks, a status bar feed, and a review menu."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+HOME = Path.home()
+_state_home = os.environ.get("XDG_STATE_HOME")
+STATE_DIR = (
+    Path(_state_home) if _state_home else HOME / ".local/state"
+) / "chezmoi-drift"
+STATE_FILE = STATE_DIR / "state.json"
+
+# Directories where every text file should normally be managed by chezmoi.
+UNMANAGED_DIRS = (
+    HOME / ".config/i3/scripts",
+    HOME / ".config/polybar/scripts",
+    HOME / ".config/sway/scripts",
+    HOME / ".config/waybar/scripts",
+    HOME / ".local/bin",
+)
+
+# Text tools in ~/.local/bin that are deliberately kept outside chezmoi.
+# Symlinks, caches, and ELF binaries are filtered before this list applies.
+PERSONAL_TOOLS = frozenset(
+    {
+        "backup-optiplex",
+        "backup-optiplex-failure",
+        "check-docs",
+        "opencode-go-info",
+        "projects-inventory",
+    }
+)
+
+CACHE_PARTS = frozenset({"__pycache__", ".mypy_cache", ".ruff_cache"})
+
+KIND_ORDER = (
+    "conflict",
+    "local",
+    "sync-conflict",
+    "update",
+    "create",
+    "remove",
+    "unmanaged",
+)
+
+KIND_LABELS = {
+    "conflict": "local edit and pending update",
+    "local": "local edit",
+    "sync-conflict": "Syncthing conflict",
+    "update": "pending update",
+    "create": "pending creation",
+    "remove": "pending removal",
+    "unmanaged": "unmanaged file",
+}
+
+KIND_TAGS = {
+    "conflict": "!",
+    "local": "~",
+    "sync-conflict": "!",
+    "update": "M",
+    "create": "A",
+    "remove": "D",
+    "unmanaged": "?",
+}
+
+ICON = "󰈙"
+
+
+@dataclass(frozen=True)
+class Item:
+    kind: str
+    path: str
+    code: str = ""
+
+
+def run(command: Sequence[str]) -> str:
+    """Return stdout of a command, or an empty string when it cannot run."""
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError:
+        return ""
+    if result.returncode != 0:
+        return ""
+    return result.stdout
+
+
+def target_path(path: str) -> str:
+    candidate = Path(path)
+    if not candidate.is_absolute():
+        candidate = HOME / candidate
+    return str(candidate)
+
+
+def parse_status(output: str) -> list[Item]:
+    """Classify chezmoi status lines by what apply would do and what it risks."""
+    items = []
+    for line in output.splitlines():
+        if len(line) < 4:
+            continue
+        code, path = line[:2], line[3:]
+        if not path:
+            continue
+        first, second = code[0], code[1]
+        if first == " " and second == " ":
+            continue
+        if second == "A":
+            kind = "create"
+        elif second == "D":
+            kind = "remove"
+        elif first != " " and second != " ":
+            kind = "conflict"
+        elif first != " ":
+            kind = "local"
+        else:
+            kind = "update"
+        items.append(Item(kind, target_path(path), code))
+    return items
+
+
+def is_elf(path: Path) -> bool:
+    try:
+        with path.open("rb") as handle:
+            return handle.read(4) == b"\x7fELF"
+    except OSError:
+        return False
+
+
+def unmanaged_items(candidates: Sequence[Path]) -> list[Item]:
+    """Keep only text files that deserve a decision."""
+    items = []
+    for path in candidates:
+        if path.is_symlink() or not path.is_file():
+            continue
+        if CACHE_PARTS.intersection(path.parts):
+            continue
+        if path.name in PERSONAL_TOOLS:
+            continue
+        if is_elf(path):
+            continue
+        items.append(Item("unmanaged", str(path)))
+    return items
+
+
+def sync_conflict_items(source: Path) -> list[Item]:
+    if not source.is_dir():
+        return []
+    return [
+        Item("sync-conflict", str(path))
+        for path in source.rglob("*.sync-conflict-*")
+        if ".git" not in path.parts
+    ]
+
+
+def collect() -> list[Item]:
+    items = parse_status(run(["chezmoi", "status", "--exclude", "scripts"]))
+    for directory in UNMANAGED_DIRS:
+        if not directory.is_dir():
+            continue
+        found = run(["chezmoi", "unmanaged", str(directory)])
+        items.extend(unmanaged_items([HOME / line for line in found.splitlines()]))
+    source = run(["chezmoi", "source-path"]).strip()
+    if source:
+        items.extend(sync_conflict_items(Path(source)))
+    return sorted(items, key=lambda item: (KIND_ORDER.index(item.kind), item.path))
+
+
+def fingerprint(items: Sequence[Item]) -> str:
+    ordered = sorted(items, key=lambda item: (item.kind, item.path, item.code))
+    payload = "\n".join(f"{item.kind}\t{item.path}\t{item.code}" for item in ordered)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def display_path(path: str) -> str:
+    try:
+        return "~/" + str(Path(path).relative_to(HOME))
+    except ValueError:
+        return path
+
+
+def load_state() -> dict:
+    try:
+        data = json.loads(STATE_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_state(state: dict) -> None:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = STATE_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+    temporary.replace(STATE_FILE)
+
+
+def state_items(state: dict) -> list[Item]:
+    items = []
+    rows = state.get("items", [])
+    if not isinstance(rows, list):
+        return []
+    for row in rows:
+        if (
+            isinstance(row, dict)
+            and isinstance(row.get("kind"), str)
+            and isinstance(row.get("path"), str)
+        ):
+            code = row.get("code", "")
+            items.append(
+                Item(row["kind"], row["path"], code if isinstance(code, str) else "")
+            )
+    return items
+
+
+def dnd_enabled() -> bool:
+    if not shutil.which("dunstctl"):
+        return False
+    result = subprocess.run(
+        ["dunstctl", "get-pause-level"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    level = result.stdout.strip()
+    return level.isdigit() and int(level) > 0
+
+
+def notifier_available() -> bool:
+    return bool(shutil.which("notify-send"))
+
+
+def run_notify(command: Sequence[str]) -> str:
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    return result.stdout.strip()
+
+
+def close_notice(notice_id: object) -> None:
+    if isinstance(notice_id, int) and notice_id > 0 and shutil.which("dunstctl"):
+        subprocess.run(
+            ["dunstctl", "close", str(notice_id)],
+            capture_output=True,
+            check=False,
+        )
+
+
+def notice_text(items: Sequence[Item]) -> tuple[str, str]:
+    count = len(items)
+    summary = f"{ICON} Dotfiles drift: {count} item(s)"
+    lines = [f"{KIND_TAGS[item.kind]} {display_path(item.path)}" for item in items[:5]]
+    if count > 5:
+        lines.append(f"and {count - 5} more")
+    lines.append("Run chezmoi-drift review.")
+    return summary, "\n".join(lines)
+
+
+def notify(items: Sequence[Item], state: dict) -> dict:
+    """Notify once per drift set, reusing the previous notification id."""
+    if not items:
+        close_notice(state.get("notice_id"))
+        state["notice_id"] = None
+        state["notified_hash"] = ""
+        return state
+    digest = fingerprint(items)
+    if digest == state.get("notified_hash"):
+        return state
+    if dnd_enabled() or not notifier_available():
+        return state
+    summary, body = notice_text(items)
+    command = [
+        "notify-send",
+        "-a",
+        "chezmoi-drift",
+        "-u",
+        "normal",
+        "-t",
+        "0",
+        "-p",
+    ]
+    old_id = state.get("notice_id")
+    if isinstance(old_id, int) and old_id > 0:
+        command += ["-r", str(old_id)]
+    command += [summary, body]
+    new_id = run_notify(command)
+    if new_id.isdigit():
+        state["notice_id"] = int(new_id)
+        state["notified_hash"] = digest
+    return state
+
+
+def severity_of(items: Sequence[Item]) -> str:
+    kinds = {item.kind for item in items}
+    if kinds & {"conflict", "sync-conflict"}:
+        return "error"
+    if "local" in kinds:
+        return "warning"
+    return "update"
+
+
+def tooltip(items: Sequence[Item]) -> str:
+    lines = [f"{len(items)} chezmoi drift item(s)"]
+    counts = Counter(item.kind for item in items)
+    for kind in KIND_ORDER:
+        if kind in counts:
+            lines.append(f"{KIND_LABELS[kind]}: {counts[kind]}")
+    lines.append("Click to review.")
+    return "\n".join(lines)
+
+
+def bar_payload(items: Sequence[Item], bar_format: str) -> str:
+    if bar_format == "waybar":
+        if not items:
+            return json.dumps(
+                {
+                    "text": "",
+                    "tooltip": "No chezmoi drift",
+                    "class": "clean",
+                    "alt": "clean",
+                }
+            )
+        severity = severity_of(items)
+        return json.dumps(
+            {
+                "text": f"{ICON} {len(items)}",
+                "tooltip": tooltip(items),
+                "class": severity,
+                "alt": severity,
+            }
+        )
+    if not items:
+        return ""
+    return f"{ICON} {len(items)}"
+
+
+def summary_line(items: Sequence[Item]) -> str:
+    if not items:
+        return "chezmoi-drift: no drift"
+    counts = Counter(item.kind for item in items)
+    parts = [
+        f"{counts[kind]} {KIND_LABELS[kind]}" for kind in KIND_ORDER if kind in counts
+    ]
+    return f"chezmoi-drift: {len(items)} item(s): " + ", ".join(parts)
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    if not shutil.which("chezmoi"):
+        return 0
+    items = collect()
+    state = load_state()
+    previous = state.get("hash")
+    state["checked"] = int(time.time())
+    state["hash"] = fingerprint(items)
+    state["items"] = [asdict(item) for item in items]
+    if not args.quiet:
+        state = notify(items, state)
+    save_state(state)
+    if previous != state["hash"]:
+        print(summary_line(items))
+    return 0
+
+
+def cmd_status(_args: argparse.Namespace) -> int:
+    if not shutil.which("chezmoi"):
+        print("chezmoi-drift: chezmoi is not installed", file=sys.stderr)
+        return 1
+    items = collect()
+    print(summary_line(items))
+    for item in items:
+        print(f"  {KIND_TAGS[item.kind]} {display_path(item.path)}")
+    return 0
+
+
+def cmd_bar(args: argparse.Namespace) -> int:
+    print(bar_payload(state_items(load_state()), args.format))
+    return 0
+
+
+def picker_available() -> bool:
+    return bool(shutil.which("fuzzel") or shutil.which("rofi"))
+
+
+def choose(options: Sequence[str], prompt: str) -> str | None:
+    if not options:
+        return None
+    if shutil.which("fuzzel"):
+        command = [
+            "fuzzel",
+            "--dmenu",
+            "--prompt",
+            prompt + " ",
+            "--lines",
+            str(min(len(options), 12)),
+        ]
+    elif shutil.which("rofi"):
+        command = ["rofi", "-dmenu", "-p", prompt]
+    else:
+        return None
+    result = subprocess.run(
+        command,
+        input="\n".join(options) + "\n",
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def item_label(item: Item) -> str:
+    return f"{KIND_TAGS[item.kind]} {display_path(item.path)}"
+
+
+def actions_for(item: Item) -> list[str]:
+    if item.kind == "unmanaged":
+        return ["Adopt into chezmoi", "Open file", "Back"]
+    if item.kind == "sync-conflict":
+        return ["Open location", "Back"]
+    return ["Diff", "Apply this file", "Open source", "Back"]
+
+
+def open_path(path: Path, title: str) -> None:
+    if shutil.which("kitty"):
+        subprocess.run(["kitty", "--title", title, "nvim", str(path)], check=False)
+    elif shutil.which("xdg-open"):
+        subprocess.run(["xdg-open", str(path)], check=False)
+
+
+def show_diff(item: Item) -> None:
+    text = run(["chezmoi", "diff", item.path])
+    if not text.strip():
+        text = "(no diff)\n"
+    if not shutil.which("kitty"):
+        print(text)
+        return
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".diff", prefix="chezmoi-drift-", delete=False
+    ) as handle:
+        handle.write(text)
+        diff_file = handle.name
+    pager = "less" if shutil.which("less") else "cat"
+    subprocess.run(
+        [
+            "kitty",
+            "--title",
+            f"chezmoi diff {display_path(item.path)}",
+            "sh",
+            "-c",
+            f'{pager} "$1"; rm -f "$1"',
+            "_",
+            diff_file,
+        ],
+        check=False,
+    )
+
+
+def run_action(item: Item, action: str) -> None:
+    if action == "Diff":
+        show_diff(item)
+    elif action == "Apply this file":
+        subprocess.run(["chezmoi", "apply", item.path], check=False)
+    elif action == "Adopt into chezmoi":
+        subprocess.run(["chezmoi", "add", item.path], check=False)
+    elif action == "Open file":
+        open_path(Path(item.path), f"chezmoi drift {display_path(item.path)}")
+    elif action == "Open source":
+        source = run(["chezmoi", "source-path", item.path]).strip()
+        if source:
+            open_path(Path(source), f"chezmoi source {display_path(item.path)}")
+    elif action == "Open location":
+        location = Path(item.path).parent
+        if shutil.which("xdg-open"):
+            subprocess.run(["xdg-open", str(location)], check=False)
+
+
+def cmd_review(_args: argparse.Namespace) -> int:
+    if not picker_available():
+        print(
+            "chezmoi-drift: fuzzel or rofi is required for review",
+            file=sys.stderr,
+        )
+        return 1
+    while True:
+        items = collect()
+        if not items:
+            print("chezmoi-drift: no drift")
+            return 0
+        labels = {item_label(item): item for item in items}
+        choice = choose([*labels, "Quit"], "chezmoi drift")
+        if choice is None or choice == "Quit":
+            return 0
+        item = labels[choice]
+        action = choose(actions_for(item), display_path(item.path))
+        if action is None or action == "Back":
+            continue
+        run_action(item, action)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="chezmoi-drift",
+        description="Detect, surface, and review chezmoi configuration drift.",
+    )
+    subcommands = parser.add_subparsers(dest="command", required=True)
+
+    check = subcommands.add_parser(
+        "check", help="refresh the state and notify on a new drift set"
+    )
+    check.add_argument(
+        "--quiet", action="store_true", help="update the state without notifying"
+    )
+    check.set_defaults(func=cmd_check)
+
+    status = subcommands.add_parser(
+        "status", help="print the current drift grouped by kind"
+    )
+    status.set_defaults(func=cmd_status)
+
+    bar = subcommands.add_parser(
+        "bar", help="print one status bar line from the saved state"
+    )
+    bar.add_argument("format", choices=("waybar", "polybar"))
+    bar.set_defaults(func=cmd_bar)
+
+    review = subcommands.add_parser("review", help="open the interactive drift menu")
+    review.set_defaults(func=cmd_review)
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

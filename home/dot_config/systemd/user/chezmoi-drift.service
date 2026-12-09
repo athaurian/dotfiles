@@ -1,0 +1,9 @@
+[Unit]
+Description=Check chezmoi drift and update the drift state
+Documentation=man:chezmoi(1)
+ConditionPathExists=%h/.local/share/chezmoi
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/chezmoi-drift check
+Nice=10

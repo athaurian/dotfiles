@@ -88,6 +88,7 @@ machine state unavailable in CI are excluded and remain local.
 | `make check-sw`            | Ruff, mypy, and unit tests for the `sw` wallpaper utility                     | Yes          | `checks`     |
 | `make check-calibre`       | Ruff, mypy, and unit tests for the Calibre sync scripts                       | Yes          | `checks`     |
 | `make check-wlsunset`      | Ruff, mypy, and unit tests for `wlsunset-location`                            | Yes          | `checks`     |
+| `make check-drift`         | Ruff, mypy, and unit tests for `chezmoi-drift`                                | Yes          | `checks`     |
 | `make check-prettier-math` | Regression corpus for the `prettier-math` wrapper                             | Yes          | `checks`     |
 | `make check-meta`          | Ruff, StyLua, and mypy for the repository tooling in `meta/`                  | Yes          | `checks`     |
 | `make check-shell`         | ShellCheck and shfmt over repository shell scripts, rendering templates first | Yes          | `checks`     |

@@ -13,12 +13,13 @@ expose the same information through different module implementations.
 The table records the component, polling interval, and fallback for each bar
 concern.
 
-| Concern         | Component                   | Interval | Fallback or retry                     |
-| :-------------- | :-------------------------- | :------- | :------------------------------------ |
-| Media playback  | `playerctl --follow`        | 1 s      | Poll corrects a missing Stopped event |
-| Package updates | `checkupdates`, `paru -Qum` | 3600 s   | 300 s on failure; 30–60 s offline     |
-| Do Not Disturb  | `dunst-dnd.sh`              | 5 s      | Signal-driven refresh                 |
-| CJK glyphs      | `font-4` (Polybar)          | —        | Explicit Noto Sans CJK JP entry       |
+| Concern         | Component                   | Interval | Fallback or retry                      |
+| :-------------- | :-------------------------- | :------- | :------------------------------------- |
+| Media playback  | `playerctl --follow`        | 1 s      | Poll corrects a missing Stopped event  |
+| Package updates | `checkupdates`, `paru -Qum` | 3600 s   | 300 s on failure; 30–60 s offline      |
+| Do Not Disturb  | `dunst-dnd.sh`              | 5 s      | Signal-driven refresh                  |
+| Drift           | `chezmoi-drift bar`         | 60 s     | State refreshed by the 15-minute timer |
+| CJK glyphs      | `font-4` (Polybar)          | -        | Explicit Noto Sans CJK JP entry        |
 
 | Pause level | Effect                            |
 | :---------- | :-------------------------------- |

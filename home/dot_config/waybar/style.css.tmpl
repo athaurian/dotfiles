@@ -97,6 +97,7 @@ window#waybar {
 #clock,
 #cpu,
 #custom-dnd,
+#custom-drift,
 #custom-mpris,
 #custom-updates,
 #memory,
@@ -122,6 +123,7 @@ window#waybar {
 #clock:hover,
 #cpu:hover,
 #custom-dnd:hover,
+#custom-drift:hover,
 #custom-mpris:hover,
 #custom-updates:hover,
 #memory:hover,
@@ -153,6 +155,33 @@ window#waybar {
 }
 
 #custom-updates.error:hover {
+  background-color: @neutral-hover-error;
+  border-color: @neutral-error-text;
+}
+
+#custom-drift.update {
+  color: @neutral-accent-text;
+}
+
+#custom-drift.update:hover {
+  background-color: @neutral-hover-neutral;
+  border-color: @neutral-accent-text;
+}
+
+#custom-drift.warning {
+  color: @neutral-warning;
+}
+
+#custom-drift.warning:hover {
+  background-color: @neutral-hover-warning;
+  border-color: @neutral-warning;
+}
+
+#custom-drift.error {
+  color: @neutral-error-text;
+}
+
+#custom-drift.error:hover {
   background-color: @neutral-hover-error;
   border-color: @neutral-error-text;
 }
