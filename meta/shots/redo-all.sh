@@ -20,9 +20,13 @@ restore() {
 	if [ -n "$workspace_before" ]; then
 		swaymsg workspace "$workspace_before" >/dev/null 2>&1 || true
 	fi
+	meta/shots/stage.py restore >/dev/null 2>&1 || true
 	exit "$status"
 }
 trap restore EXIT HUP INT TERM
+
+printf 'Staging bar counters\n'
+meta/shots/stage.py stage --updates 3 --drift 7
 
 printf 'Clearing old captures\n'
 rm -f \

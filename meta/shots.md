@@ -21,10 +21,12 @@ make shots
 | Kept   | Raw captures in `meta/captures/`; `.geom` files left in place       |
 | Exit   | Restores the original palette mode and workspace                    |
 
-The script takes over workspace 3 for the run, keeps raw captures in
-`meta/captures/`, and leaves the `.geom` files in place. You can run one script
-for a single figure under `meta/shots/`. The automatic entry point is
-`meta/shots/redo-all.sh`. Run that script with `--help` to list its actions.
+The script takes over workspace 3 for the run and retains the raw captures in
+`meta/captures/` and the `.geom` files. It also stages fixed bar counters so
+the figures do not change with the machine's state, then restores the real
+counters on exit. You can run one script for a single figure under
+`meta/shots/`. The automatic entry point is `meta/shots/redo-all.sh`, whose
+`--help` lists its actions.
 
 ## Lock screen
 
