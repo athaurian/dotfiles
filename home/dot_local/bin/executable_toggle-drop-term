@@ -1,0 +1,34 @@
+#!/usr/bin/env sh
+set -eu
+
+mark=drop_term
+
+# shellcheck source=lib_runtime.sh
+. "$HOME/.local/lib/lib_runtime.sh"
+# shellcheck source=lib_wm.sh
+. "$HOME/.local/lib/lib_wm.sh"
+# shellcheck source=lib_scratchpad.sh
+. "$HOME/.local/lib/lib_scratchpad.sh"
+
+exec 9>"$(runtime_dir)/toggle_drop_term.flock"
+flock -n 9 || exit 0
+
+# A visible but unfocused window is focused instead of toggled away. Only a
+# focused window is hidden.
+if ! scratchpad_dispatch "$mark"; then
+	# The sway rule anchors the spawn title. The window keeps the kitty app
+	# id, so the status bar shows the kitty icon.
+	case "$(wm_backend)" in
+	sway) wm_exec "kitty --title=$mark" ;;
+	i3) wm_exec "kitty --name scratchpad_term" ;;
+	esac
+	i=0
+	while [ "$i" -lt 40 ]; do
+		if scratchpad_has "$mark"; then
+			break
+		fi
+		sleep 0.05
+		i=$((i + 1))
+	done
+fi
+exec 9>&-

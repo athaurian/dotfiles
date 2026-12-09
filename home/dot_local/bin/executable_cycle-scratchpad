@@ -1,6 +1,9 @@
 #!/usr/bin/env sh
 set -eu
 
+# shellcheck source=lib_wm.sh
+. "$HOME/.local/lib/lib_wm.sh"
+
 focused_id=""
 hidden_ids=""
 visible_ids=""
@@ -8,11 +11,9 @@ visible_ids=""
 tmp_tree=$(mktemp)
 trap 'rm -f "$tmp_tree"' EXIT
 
-i3-msg -t get_tree | jq -r '
-def not_drop_term: ((.marks // []) | index("drop_term")) | not;
-def not_keepassxc: ((.marks // []) | index("keepassxc")) | not;
-def not_topgrade_term: ((.marks // []) | index("topgrade_term")) | not;
-def cyclable: not_drop_term and not_keepassxc and not_topgrade_term;
+wm_msg -t get_tree | jq -r '
+def keep($name): ((.marks // []) | index($name)) | not;
+def cyclable: keep("drop_term") and keep("clipboard_term") and keep("keepassxc") and keep("topgrade_term");
 
 def scan($state; $hidden):
   (if (.scratchpad_state? != null and .scratchpad_state? != "none")
@@ -20,8 +21,9 @@ def scan($state; $hidden):
   (if (.type? == "workspace" and .name? == "__i3_scratch") then true
    elif ($s != null and $s != "none") then $hidden
    else $hidden end) as $h |
-  (if (.window? != null and .focused? == true) then "focused:\(.id)" else empty end),
-  (if (.window? != null and $s != null and $s != "none" and cyclable)
+  (if (.window? != null or .app_id? != null) and .focused? == true
+   then "focused:\(.id)" else empty end),
+  (if (.window? != null or .app_id? != null) and $s != null and $s != "none" and cyclable
    then (if $h then "hidden:" else "visible:" end) + "\(.id)"
    else empty end),
   ((.nodes // [])[] | scan($s; $h)),
@@ -40,7 +42,7 @@ done <"$tmp_tree"
 if [ -n "$focused_id" ] && [ -n "$visible_ids" ]; then
 	for vid in $visible_ids; do
 		if [ "$focused_id" = "$vid" ]; then
-			i3-msg "[con_id=$focused_id] move scratchpad"
+			wm_msg "[con_id=$focused_id] move scratchpad"
 			exit 0
 		fi
 	done
@@ -48,12 +50,12 @@ fi
 
 if [ -n "$visible_ids" ]; then
 	first_id=${visible_ids%% *}
-	i3-msg "[con_id=$first_id] scratchpad show"
+	wm_msg "[con_id=$first_id] focus"
 	exit 0
 fi
 
 if [ -n "$hidden_ids" ]; then
 	first_hidden=${hidden_ids%% *}
-	i3-msg "[con_id=$first_hidden] scratchpad show"
+	wm_msg "[con_id=$first_hidden] scratchpad show"
 	exit 0
 fi

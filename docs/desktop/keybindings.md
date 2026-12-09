@@ -28,7 +28,7 @@ marked in the tables below.
 | `$mod+s` / `$mod+w` / `$mod+p` | Stacking / tabbed / toggle split layout                                  |
 | `$mod+r`                       | Enter resize mode (`h/j/k/l` or arrows to resize, `Enter`/`Esc` to exit) |
 | `$mod+Return`                  | Open a terminal                                                          |
-| `$mod+grave`                   | Toggle the dropdown terminal scratchpad                                  |
+| `$mod+grave`                   | Show or focus the dropdown terminal, or hide it when focused             |
 | `$mod+Shift+minus`             | Send the focused window to the general scratchpad                        |
 | `$mod+minus`                   | Cycle through general scratchpad windows                                 |
 

@@ -78,7 +78,7 @@
     "return-type": "json",
     "restart-interval": 5,
     "tooltip": true,
-    "on-click": "~/.config/sway/scripts/toggle_topgrade.sh",
+    "on-click": "~/.local/bin/toggle-topgrade",
   },
   "custom/separator": {
     "format": "|",

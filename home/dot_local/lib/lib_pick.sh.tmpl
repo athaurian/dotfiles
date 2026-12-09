@@ -1,0 +1,63 @@
+#!/usr/bin/env sh
+# Shared fuzzel/rofi menu helper for the session scripts. chezmoi renders this
+# template. Source this file; do not execute it directly.
+
+pick_dim='{{ .palette.dim.rgba }}'
+
+# pick_available succeeds when one of the supported pickers is installed.
+pick_available() {
+	command -v fuzzel >/dev/null 2>&1 || command -v rofi >/dev/null 2>&1
+}
+
+# pick_menu [--timeout SECS] PROMPT PLACEHOLDER OPTION...
+# Prints the selected option. Returns 1 on cancel, timeout, empty output,
+# missing option list, or a missing picker.
+pick_menu() {
+	pick_timeout=""
+	if [ "${1:-}" = "--timeout" ]; then
+		pick_timeout="${2:-}"
+		shift 2
+	fi
+	pick_prompt="${1:-}"
+	pick_placeholder="${2:-}"
+	shift 2 || return 1
+	if [ "$#" -eq 0 ] || [ -z "$pick_prompt" ]; then
+		return 1
+	fi
+	if command -v fuzzel >/dev/null 2>&1; then
+		pick_tool=fuzzel
+	elif command -v rofi >/dev/null 2>&1; then
+		pick_tool=rofi
+	else
+		return 1
+	fi
+	pick_count="$#"
+	if [ -n "$pick_timeout" ] && ! command -v timeout >/dev/null 2>&1; then
+		pick_timeout=""
+	fi
+	pick_choice=""
+	if [ "$pick_tool" = fuzzel ]; then
+		if [ -n "$pick_timeout" ]; then
+			pick_choice="$(printf '%s\n' "$@" | pick_launch timeout "$pick_timeout" fuzzel --dmenu --anchor=center --prompt "$pick_prompt" --placeholder "$pick_placeholder" --lines "$pick_count")" || return 1
+		else
+			pick_choice="$(printf '%s\n' "$@" | pick_launch fuzzel --dmenu --anchor=center --prompt "$pick_prompt" --placeholder "$pick_placeholder" --lines "$pick_count")" || return 1
+		fi
+	elif [ -n "$pick_timeout" ]; then
+		pick_choice="$(printf '%s\n' "$@" | pick_launch timeout "$pick_timeout" rofi -dmenu -p "$pick_prompt" -l "$pick_count" -theme-str "element-icon { size: 0px; }" -theme-str "entry { placeholder: \"$pick_placeholder\"; }")" || return 1
+	else
+		pick_choice="$(printf '%s\n' "$@" | pick_launch rofi -dmenu -p "$pick_prompt" -l "$pick_count" -theme-str "element-icon { size: 0px; }" -theme-str "entry { placeholder: \"$pick_placeholder\"; }")" || return 1
+	fi
+	if [ -z "$pick_choice" ]; then
+		return 1
+	fi
+	printf '%s\n' "$pick_choice"
+}
+
+# Run a command behind the launcher dim when the helper is installed.
+pick_launch() {
+	if [ -x "$HOME/.local/bin/launcher_dim" ]; then
+		"$HOME/.local/bin/launcher_dim" "$pick_dim" "$@"
+	else
+		"$@"
+	fi
+}

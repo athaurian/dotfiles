@@ -61,7 +61,7 @@ bindsym $mod+s layout stacking
 bindsym $mod+w layout tabbed
 bindsym $mod+p layout toggle split
 bindsym $mod+f fullscreen
-bindsym --no-repeat $mod+Shift+space exec $HOME/.config/sway/scripts/toggle_floating.sh
+bindsym --no-repeat $mod+Shift+space exec $HOME/.local/bin/toggle-floating
 bindsym $mod+space focus mode_toggle
 bindsym $mod+c move position center
 bindsym $mod+q kill
@@ -70,8 +70,8 @@ bindsym $mod+Return exec $term
 bindsym --no-repeat $mod+d exec $HOME/.local/bin/launcher_dim '{{ .palette.dim.rgba }}' $menu
 bindsym $mod+b exec $browser
 bindsym $mod+e exec $filemanager
-bindsym --no-repeat $mod+u exec $HOME/.config/sway/scripts/toggle_topgrade.sh
-bindsym $mod+Shift+p exec $HOME/.config/sway/scripts/toggle_passwordmanager.sh
+bindsym --no-repeat $mod+u exec $HOME/.local/bin/toggle-topgrade
+bindsym $mod+Shift+p exec $HOME/.local/bin/toggle-password-manager
 bindsym $mod+Shift+v exec pavucontrol --tab=3
 bindsym $mod+Shift+b exec blueman-manager
 
@@ -94,11 +94,11 @@ bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
 bindsym $mod+Shift+minus floating enable, border normal, resize set width 75 ppt height 70 ppt, move position center, move scratchpad
-bindsym $mod+minus exec $HOME/.config/sway/scripts/cycle_scratchpad.sh
+bindsym $mod+minus exec $HOME/.local/bin/cycle-scratchpad
 
-bindsym --no-repeat $mod+grave exec $HOME/.config/sway/scripts/toggle_drop_term.sh
+bindsym --no-repeat $mod+grave exec $HOME/.local/bin/toggle-drop-term
 
-bindsym --no-repeat $mod+Ctrl+v exec $HOME/.config/sway/scripts/toggle_clipboard.sh
+bindsym --no-repeat $mod+Ctrl+v exec $HOME/.local/bin/toggle-clipboard
 
 bindsym $mod+n exec dunstctl close
 bindsym $mod+Shift+n exec dunstctl close-all
@@ -111,10 +111,10 @@ bindsym $mod+Shift+c reload
 
 bindsym $mod+Shift+x exec $HOME/.config/sway/scripts/lock.sh
 
-bindsym $mod+Shift+BackSpace exec $HOME/.config/sway/scripts/power_control.sh poweroff
-bindsym $mod+Shift+r exec $HOME/.config/sway/scripts/power_control.sh reboot
-bindsym $mod+Shift+z exec $HOME/.config/sway/scripts/power_control.sh suspend
-bindsym $mod+Shift+e exec $HOME/.config/sway/scripts/power_control.sh logout
+bindsym $mod+Shift+BackSpace exec $HOME/.local/bin/power-control poweroff
+bindsym $mod+Shift+r exec $HOME/.local/bin/power-control reboot
+bindsym $mod+Shift+z exec $HOME/.local/bin/power-control suspend
+bindsym $mod+Shift+e exec $HOME/.local/bin/power-control logout
 
 mode "resize" {
     bindsym $left resize shrink width 10px

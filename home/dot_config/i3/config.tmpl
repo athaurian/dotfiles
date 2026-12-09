@@ -64,7 +64,7 @@ bindsym $mod+s layout stacking
 bindsym $mod+w layout tabbed
 bindsym $mod+p layout toggle split
 bindsym $mod+f fullscreen
-bindsym --release $mod+Shift+space exec $HOME/.config/i3/scripts/toggle_floating.sh
+bindsym --release $mod+Shift+space exec $HOME/.local/bin/toggle-floating
 bindsym $mod+space focus mode_toggle
 bindsym $mod+c move position center
 bindsym $mod+q kill
@@ -74,8 +74,8 @@ bindsym $mod+Return exec $term
 bindsym --release $mod+d exec --no-startup-id "$HOME/.local/bin/launcher_dim '{{ $p.dim.rgba }}' $menu -show drun"
 bindsym $mod+b exec $browser
 bindsym $mod+e exec $filemanager
-bindsym --release $mod+u exec $HOME/.config/i3/scripts/toggle_topgrade.sh
-bindsym $mod+Shift+p exec $HOME/.config/i3/scripts/toggle_passwordmanager.sh
+bindsym --release $mod+u exec $HOME/.local/bin/toggle-topgrade
+bindsym $mod+Shift+p exec $HOME/.local/bin/toggle-password-manager
 bindsym $mod+Shift+v exec pavucontrol --tab=3
 bindsym $mod+Shift+b exec blueman-manager
 
@@ -96,9 +96,9 @@ bindsym XF86AudioNext exec playerctl next
 bindsym XF86AudioStop exec playerctl stop
 
 bindsym $mod+Shift+minus floating enable, border normal, resize set width 75 ppt height 70 ppt, move position center, move scratchpad
-bindsym $mod+minus exec $HOME/.config/i3/scripts/cycle_scratchpad.sh
+bindsym $mod+minus exec $HOME/.local/bin/cycle-scratchpad
 
-bindsym --release $mod+grave exec $HOME/.config/i3/scripts/toggle_drop_term.sh
+bindsym --release $mod+grave exec $HOME/.local/bin/toggle-drop-term
 
 bindsym $mod+n exec dunstctl close
 bindsym $mod+Shift+n exec dunstctl close-all
@@ -111,10 +111,10 @@ bindsym $mod+Shift+c reload, exec --no-startup-id polybar-msg cmd restart
 
 bindsym $mod+Shift+x exec $HOME/.config/i3/scripts/lock.sh
 
-bindsym $mod+Shift+BackSpace exec $HOME/.config/i3/scripts/power_control.sh poweroff
-bindsym $mod+Shift+r exec $HOME/.config/i3/scripts/power_control.sh reboot
-bindsym $mod+Shift+z exec $HOME/.config/i3/scripts/power_control.sh suspend
-bindsym $mod+Shift+e exec $HOME/.config/i3/scripts/power_control.sh logout
+bindsym $mod+Shift+BackSpace exec $HOME/.local/bin/power-control poweroff
+bindsym $mod+Shift+r exec $HOME/.local/bin/power-control reboot
+bindsym $mod+Shift+z exec $HOME/.local/bin/power-control suspend
+bindsym $mod+Shift+e exec $HOME/.local/bin/power-control logout
 
 mode "resize" {
     bindsym $left resize shrink width 10px

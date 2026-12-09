@@ -15,19 +15,23 @@ esac
 . "$HOME/.local/lib/lib_runtime.sh"
 # shellcheck source=lib_session.sh
 . "$HOME/.local/lib/lib_session.sh"
-. "$(dirname -- "$0")/lib_confirm.sh"
+# shellcheck source=lib_wm.sh
+. "$HOME/.local/lib/lib_wm.sh"
+# shellcheck source=lib_pick.sh
+. "$HOME/.local/lib/lib_pick.sh"
 
 state_file="$(runtime_dir)/confirm_action"
 
-if command -v pgrep >/dev/null 2>&1 && pgrep -af rofi 2>/dev/null | grep -qF "confirm "; then
+# Pressing the same chord again cancels the open confirmation.
+if command -v pgrep >/dev/null 2>&1 && pgrep -af 'fuzzel|rofi' 2>/dev/null | grep -qF "confirm "; then
 	current_action=""
 	if [ -f "$state_file" ]; then
 		current_action=$(cat "$state_file")
 	fi
 	if command -v pkill >/dev/null 2>&1; then
+		pkill -f "fuzzel.*confirm " 2>/dev/null || true
 		pkill -f "rofi.*confirm " 2>/dev/null || true
 	fi
-
 	if [ "$current_action" = "$action" ]; then
 		rm -f "$state_file"
 		exit 0
@@ -39,10 +43,10 @@ prompt="confirm $action? "
 echo "$action" >"$state_file"
 
 choice=""
-if command -v rofi >/dev/null 2>&1; then
-	choice="$(confirm_menu "$prompt" "Enter=yes, Esc=no" yes no)" || choice=""
+if pick_available; then
+	choice="$(pick_menu "$prompt" "Enter=yes, Esc=no" yes no)" || choice=""
 else
-	notify-send -a power-confirm -u critical "Rofi not found" "Power confirmation cancelled." 2>/dev/null || true
+	notify-send -a power-confirm -u critical "Picker not found" "Power confirmation cancelled." 2>/dev/null || true
 fi
 
 if [ -f "$state_file" ] && [ "$(cat "$state_file")" = "$action" ]; then
@@ -60,12 +64,19 @@ if [ "$choice" = "yes" ]; then
 		systemctl reboot
 		;;
 	suspend)
+		# i3 relies on xss-lock, which locks on the logind sleep signal.
+		if [ "$(wm_backend)" = sway ]; then
+			if ! "$HOME/.config/sway/scripts/lock.sh" --now --wait-ready; then
+				session_notify "Suspend cancelled" "The screen could not be locked."
+				exit 1
+			fi
+		fi
 		systemctl suspend
 		;;
 	logout)
 		session_save
-		systemctl --user stop i3-session.target || true
-		i3-msg exit
+		systemctl --user stop "$(wm_session_target)" || true
+		wm_exit
 		;;
 	esac
 fi

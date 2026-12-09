@@ -26,6 +26,22 @@ Some configuration must be kept identical in more than one location.
 | :--------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
 | `forge` key import and repository stanza | [Installation](installation.md#1-add-the-forge-package-repository); `home/.chezmoiscripts/run_onchange_before_onboarding.sh.tmpl` |
 
+## Window manager helpers
+
+The Sway and i3 session scripts share their logic through three libraries in
+`home/dot_local/lib/`.
+
+| Library             | Scope                                     |
+| :------------------ | :---------------------------------------- |
+| `lib_wm.sh`         | Backend selection and IPC dispatch        |
+| `lib_scratchpad.sh` | Scratchpad state and show, focus, or hide |
+| `lib_pick.sh.tmpl`  | fuzzel or rofi menu                       |
+
+The backend is selected at runtime. Sway exports both `SWAYSOCK` and `I3SOCK`,
+so `SWAYSOCK` takes precedence. `tests/wm/run.sh` exercises both backends with
+fake IPC clients and tree fixtures. Mechanisms that genuinely differ, such as
+the lockers, idle managers, and session startup, stay in the per-machine trees.
+
 ## Package model
 
 `data/packages.json` is the declarative source for package installation. The

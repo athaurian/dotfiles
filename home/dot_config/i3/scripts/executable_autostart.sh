@@ -16,6 +16,6 @@ systemctl --user start --no-block graphical-session.target 2>/dev/null || true
 systemctl --user start --no-block i3-session.target 2>/dev/null || true
 
 # The prompt goes first because polybar stays in the foreground.
-"$HOME/.config/i3/scripts/session_restore_prompt.sh" &
+"$HOME/.local/bin/session-restore-prompt" &
 
 polybar main

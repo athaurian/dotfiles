@@ -2,6 +2,8 @@
 set -eu
 
 if topgrade; then
+	# Refresh whichever status bar is running.
+	pkill -USR1 -f "^sh $HOME/.config/waybar/scripts/updates.sh$" || true
 	pkill -USR1 -f "^sh $HOME/.config/polybar/scripts/updates.sh$" || true
 else
 	status=$?
