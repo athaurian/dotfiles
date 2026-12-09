@@ -1,19 +1,18 @@
 # Services
 
-Background daemons are managed as [user units](../glossary.md#systemd-user-unit)
-rather than as bare `exec` lines in the window manager configuration. The two
-approaches differ in what they provide.
+Background daemons run as [user units](../glossary.md#systemd-user-unit) instead
+of bare `exec` lines in the window manager configuration.
 
 | Property        | User unit                       | Bare `exec` line             |
 | :-------------- | :------------------------------ | :--------------------------- |
 | Restart policy  | Declared per unit               | None                         |
-| Log stream      | Per unit, via the user journal  | None per daemon              |
+| Log stream      | Per unit, through the journal   | None per daemon              |
 | Source location | `home/dot_config/systemd/user/` | Window manager configuration |
 
 ## Design choices
 
-Three mechanisms address distinct startup and session problems. The table names
-each mechanism, and the following subsections state the constraint it resolves.
+Three mechanisms solve distinct startup and session problems. The table names
+each one, and the sections below explain the constraint it resolves.
 
 | Choice                          | Units involved                                                 | Mechanism                                                                                                                |
 | :------------------------------ | :------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
@@ -24,15 +23,15 @@ each mechanism, and the following subsections state the constraint it resolves.
 ### Non-blocking compositor startup
 
 By default, starting a unit returns only after the target and the units it pulls
-in have finished starting. Because both compositors issue the start command
-during their own initialization, a slow or network-dependent user unit would
-delay the first interactive frame. They therefore start their session targets
-without blocking. The job is queued and the command returns immediately,
-decoupling startup latency from the readiness of optional services.
+in finish starting. Both compositors run the start command during their own
+initialization, and a slow or network-dependent user unit would delay the first
+interactive frame. They start their session targets without blocking instead.
+The job is queued and the start command finishes at once, which decouples
+startup latency from the readiness of optional services.
 
 ### Split idle timers
 
-Normal blanking and locked-screen blanking serve different purposes. They use
+Normal blanking and locked-screen blanking do different jobs, so they use
 separate units.
 
 | Unit                        | Timeout                                                |
@@ -40,21 +39,20 @@ separate units.
 | `swayidle-unlocked.service` | Normal screen-blanking timeout                         |
 | `swayidle-locked.service`   | Short [DPMS](../glossary.md#dpms) timeout while locked |
 
-Normal blanking should not interrupt work, but a locked screen should power off
-quickly. Because the units are separate, the lock script can stop one and start
-the other without changing the normal idle policy. Toggling the idle inhibitor
-pauses normal blanking during video playback or long builds, while the
-locked-screen timeout stays in effect. For the X11 profile, the timeout values
-are hand-maintained in `home/.chezmoidata.toml` and restored by the idle toggle
-script.
+Normal blanking must not interrupt work, but a locked screen can power off
+quickly. With separate units, the lock script can stop one and start the other
+without changing the normal idle policy. Toggling the idle inhibitor pauses
+normal blanking during video playback or long builds, and the locked-screen
+timeout stays in effect. On the X11 profile, the idle toggle script restores
+timeout values that I maintain by hand in `home/.chezmoidata.toml`.
 
 ### Generated night-light data
 
-A daemon that needs coordinates should not perform the lookup itself, because
-that would put a geolocation request on its startup path. Coordinates are
-therefore produced by a separate [oneshot unit](../glossary.md#oneshot-unit),
-and the daemons are ordered behind it and read its output through the
-environment. Lookup logic lives in one place rather than in each daemon.
+A daemon that requires coordinates must not do the lookup itself, because that
+would add a geolocation request to its startup path. A separate
+[oneshot unit](../glossary.md#oneshot-unit) produces the coordinates, and the
+daemons are ordered after it and read its output from the environment. The
+lookup logic stays in one place instead of in each daemon.
 
 | Element     | Mechanism                                           |
 | :---------- | :-------------------------------------------------- |
@@ -64,9 +62,9 @@ environment. Lookup logic lives in one place rather than in each daemon.
 | Ordering    | `After=` that unit in each daemon                   |
 | Consumption | `EnvironmentFile=` in each daemon                   |
 
-Location sources and their order are given under
-[`wlsunset-location`](tools.md#wlsunset-location). The oneshot performs the
-lookup, which keeps the daemons themselves from making any network request.
+Location sources and their order are under
+[`wlsunset-location`](tools.md#wlsunset-location). The oneshot does the lookup,
+and the daemons make no network request.
 
 ## Unit overview
 
@@ -75,7 +73,7 @@ lookup, which keeps the daemons themselves from making any network request.
 | `awww-daemon.service`              | `thinkpad` | Wallpaper daemon used by [`sw`](../desktop/wallpapers.md)               |
 | `cliphist.service`                 | `thinkpad` | Watches the Wayland clipboard (`wl-paste --watch cliphist store`)       |
 | `polkit-agent.service`             | Both       | Authentication agent (`wrapper_polkit.sh`)                              |
-| `syncthing.service`                | Both       | Enables the distro-provided Syncthing user unit                         |
+| `syncthing.service`                | Both       | Starts the distro-provided Syncthing user unit                          |
 | `swayidle-unlocked.service`        | `thinkpad` | Normal session idle and lock timeouts                                   |
 | `swayidle-locked.service`          | `thinkpad` | Short DPMS display-off timeout while locked                             |
 | `wlsunset.service`                 | `thinkpad` | Color-temperature adjustment using generated data                       |
@@ -89,10 +87,10 @@ lookup, which keeps the daemons themselves from making any network request.
 
 `chezmoi-drift.service` runs on a 15-minute timer and classifies how the
 deployed files differ from the source tree. It writes one state file and
-notifies only when the set of drifted items changes, so an unresolved item does
-not repeat on every run. Both status bars read the state file and open the
-review menu on click. [Tools](tools.md#chezmoi-drift) lists the categories and
-commands.
+notifies only when the set of drifted items changes, which is why an unresolved
+item doesn't repeat on every run. Both status bars read the state file and open
+the review menu on click. [Tools](tools.md#chezmoi-drift) lists the categories
+and commands.
 
 ## Inspecting units
 

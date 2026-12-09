@@ -1,26 +1,25 @@
 # Calibre sync
 
-The Calibre library is mirrored to Google Drive through an intermediate copy
-rather than directly. Calibre's nested layout is a poor transfer format. For
-that reason, the sync first flattens the library into a staging directory and
-then makes the remote folder match that directory. The remote folder is
-therefore a derived artifact: it is rewritten from the staging directory on
-every run and has no state of its own. The sync runs on `thinkpad` only.
+The Calibre library reaches Google Drive through an intermediate copy. Calibre's
+nested layout is a poor transfer format, so the sync flattens the library into a
+staging directory and then makes the remote copy match it. The remote copy is a
+derived artifact. Every run rewrites it from the staging directory, and it keeps
+no state of its own. The sync runs only on `thinkpad`.
 
 | Role              | Location                                   |
 | :---------------- | :----------------------------------------- |
 | Local library     | `~/Library`                                |
 | Staging directory | `~/.cache/calibre-drive-sync/flat`         |
-| Remote folder     | `gdrive:Books`                             |
+| Remote copy       | `gdrive:Books`                             |
 | Entry point       | `calibre-drive-sync`                       |
 | Transport         | [`rclone`](../glossary.md#rclone), one-way |
 
 ## Flat staging directory
 
 Calibre stores books in deep `Author/Title (ID)/Title - Author.ext`
-subdirectories. For easier browsing on mobile Google Drive clients and
-e-readers, each book is hardlinked or copied into one flat directory with a
-human-readable filename assembled from its metadata:
+subdirectories. To make browsing easier on mobile Google Drive clients and
+e-readers, the script hardlinks or copies each book into one flat directory and
+builds a readable filename from its metadata:
 
 ```text
 Author - Series 01 - Title [short-hash].ext
@@ -34,23 +33,23 @@ Author - Series 01 - Title [short-hash].ext
 | Short hash         | Disambiguates duplicate titles |
 
 The hash also lets the script detect renamed metadata without re-uploading
-unchanged book payloads.
+unchanged book data.
 
 ## Sync behavior and warnings
 
-The following behavior applies to scheduled runs as well as manual ones.
+This behavior applies to scheduled runs and manual ones alike.
 
-- **One-way destructive remote sync**: The final step deletes every remote file
+- **One-way destructive remote sync:** The final step deletes every remote file
   that is absent from the local staging directory. Never store files in
   `gdrive:Books` unless they originate in `~/Library`.
-- **`--dry-run` still updates local cache files**: No remote Google Drive
+- **`--dry-run` still updates local cache files:** No remote Google Drive
   changes occur, but the staging directory and
   `~/.cache/calibre-drive-sync/library.json` are rebuilt.
 
 ## Schedule and manual commands
 
 Two triggers start the same service. The timer bounds how stale the remote copy
-can become; the reconnection trigger avoids waiting for the next timer tick
+can become. The reconnection trigger avoids waiting for the next timer tick
 after the laptop has been offline.
 
 | Trigger      | Unit                          | Condition      |
@@ -58,16 +57,12 @@ after the laptop has been offline.
 | Timer        | `calibre-sync.timer`          | Every 30 min   |
 | Reconnection | `calibre-sync-netmon.service` | Sequence below |
 
-| Parameter                         | Value      |
-| :-------------------------------- | :--------- |
-| Settling delay after reconnection | 10 seconds |
-| Minimum spacing between triggers  | 2 minutes  |
-
-The reconnection trigger proceeds in order:
+After a reconnection, the trigger waits 10 seconds and keeps at least 2 minutes
+between runs. It then proceeds in order:
 
 1. NetworkManager reports a full connection.
 2. The settling delay elapses.
-3. The trigger is skipped if a sync is running or the spacing has not elapsed.
+3. The trigger is skipped if a sync is running or the spacing hasn't elapsed.
 4. Connectivity is re-checked.
 5. The sync service is started.
 

@@ -1,6 +1,6 @@
 # LUT palette: wallpaper recoloring
 
-A Hald CLUT is a color lookup table encoded as a square image: each pixel
+A Hald CLUT is a color lookup table encoded as a square image. Each pixel
 position represents one color of the color space, and recoloring replaces a
 source color with the value found at the corresponding position, interpolating
 between entries. `lutgen` builds one from a palette, and `sw` applies it to
@@ -10,27 +10,28 @@ the definition and its source.
 
 ## The lutgen command
 
-The command exposes three groups of options: interpolation modes, result
-options, and subcommands.
+The command groups its options into interpolation modes, result options, and
+subcommands.
 
 ### Interpolation modes
 
-| Mode             | Selecting flag | Parameter flags | Notes                                                   |
-| :--------------- | :------------- | :-------------- | :------------------------------------------------------ |
-| Gaussian blur    | Default        | `-r RADIUS`     | Radius is also the Gaussian sigma                       |
-| Gaussian RBF     | `-R`           | `-s`, `-n`      | Shape and neighbor count                                |
-| Shepard          | `-S`           | —               | Interpolates by inverse distance                        |
-| Nearest neighbor | `-N`           | —               | Disables interpolation and produces a posterized result |
+| Mode              | Selecting flag | Parameter flags        | Notes                                                   |
+| :---------------- | :------------- | :--------------------- | :------------------------------------------------------ |
+| Gaussian blur     | Default        | `-r RADIUS`            | Radius is also the Gaussian sigma                       |
+| Gaussian RBF      | `-R`           | `-s`, `-n`             | Shape and neighbor count                                |
+| Gaussian sampling | `-G`           | `-m`, `-s`, `-i`, `-S` | Noise-based interpolation (slow)                        |
+| Shepard           | `-S`           | `-p`, `-n`             | Power and neighbor count                                |
+| Nearest neighbor  | `-N`           | None                   | Disables interpolation and produces a posterized result |
 
 ### Options
 
-| Option         | Effect                                                                                              |
-| :------------- | :-------------------------------------------------------------------------------------------------- |
-| Custom palette | Holds one hexadecimal color per line in `~/.config/lutgen/NAME`; each color may include or omit `#` |
-| `-p NAME`      | Selects the named palette                                                                           |
-| `-P`           | Preserves the source image's luminance after interpolation                                          |
-| `-L FACTOR`    | Adjusts weighting toward colorful or grayscale matches                                              |
-| `-l LEVEL`     | Sets the Hald CLUT resolution; `10` is the working default and `16` stores the complete sRGB space  |
+| Option         | Effect                                                                                               |
+| :------------- | :--------------------------------------------------------------------------------------------------- |
+| Custom palette | Stores one hexadecimal color per line in `~/.config/lutgen/NAME`. Each color may include or omit `#` |
+| `-p NAME`      | Selects the named palette                                                                            |
+| `-P`           | Preserves the source image's luminance after interpolation                                           |
+| `-L FACTOR`    | Adjusts weighting toward colorful or grayscale matches                                               |
+| `-l LEVEL`     | Sets the Hald CLUT resolution. `10` is the working default, and `16` stores the complete sRGB space  |
 
 ### Subcommands
 
@@ -56,7 +57,7 @@ this step:
 
 For a chromatic color with chroma `Ch` at source lightness `Lh`, a tint at
 neutral lightness `Lr` receives `Ch * max(0, 1 - abs(Lr - Lh) * K_CHROMA)`. The
-factor is clamped at zero, which makes a distant tint neutral rather than
+factor is clamped at zero, which makes a distant tint neutral instead of
 negative.
 
 ## Application parameters
@@ -68,8 +69,6 @@ complete set of flags, environment variables, and defaults is listed in
 
 ## File layout
 
-The table lists the locations involved in recoloring.
-
 | Path                                   | Purpose                       |
 | :------------------------------------- | :---------------------------- |
 | `home/dot_config/lutgen/neutral`       | Checked-in dark-mode palette  |
@@ -79,12 +78,10 @@ The table lists the locations involved in recoloring.
 
 ## Validation
 
-The table gives the criteria for inspecting a recolored wallpaper.
-
-| Property            | Inspection criterion                                                        |
-| :------------------ | :-------------------------------------------------------------------------- |
-| Gradient continuity | Smooth source gradients should not collapse into a handful of visible bands |
-| Hue separation      | Distinct source hues should not bleed into unrelated palette families       |
-| Luminance           | Major light and dark structure should survive recoloring                    |
-| Palette boundary    | Output colors should come from the generated palette                        |
-| Detail              | Fine image structure should remain legible after recoloring                 |
+| Property            | Inspection criterion                                                    |
+| :------------------ | :---------------------------------------------------------------------- |
+| Gradient continuity | Smooth source gradients do not collapse into a handful of visible bands |
+| Hue separation      | Distinct source hues do not bleed into unrelated palette families       |
+| Luminance           | Major light and dark structure remains legible after recoloring         |
+| Palette boundary    | Output colors are drawn from the generated palette                      |
+| Detail              | Fine image structure remains legible after recoloring                   |

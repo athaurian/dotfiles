@@ -5,8 +5,9 @@
 | Entry point    | `sw`                               |
 | Implementation | `home/dot_local/bin/executable_sw` |
 
-Wallpapers are managed in three independent stages. Any stage can be invoked on
-its own.
+## Stages
+
+Wallpapers use three stages. Recolor and Apply can also run on their own.
 
 | Stage   | Behavior                                                                                                                |
 | :------ | :---------------------------------------------------------------------------------------------------------------------- |
@@ -26,14 +27,14 @@ sw IMAGE --set         # recolor an image and set it as the wallpaper
 
 ## Recoloring and caching
 
-Since recoloring a high-resolution image is expensive on the first pass, both
-the [color lookup table](../glossary.md#clut) and the rendered image are cached.
-A cached render is valid only while its inputs are unchanged, hence the cache
-key is built from:
+Recoloring a high-resolution image is expensive on the first pass, so both the
+[color lookup table](../glossary.md#clut) and the rendered image are cached. A
+cached render stays valid only while its inputs do, which is why the cache key
+includes:
 
-- the source image content,
-- the resolved palette,
-- the `lutgen` parameters.
+- the source image content
+- the resolved palette
+- the `lutgen` parameters
 
 Returning to a previously viewed wallpaper reuses the cached render, and
 switching modes applies the cached render when one exists for that mode.
@@ -47,17 +48,17 @@ switching modes applies the cached render when one exists for that mode.
 
 CLI flags override the corresponding environment variables.
 
-| Option             | Environment variable                              | Default                         | Description                                      |
-| :----------------- | :------------------------------------------------ | :------------------------------ | :----------------------------------------------- |
-| `-p, --palette`    | `SW_PALETTE`                                      | `neutral` (`neutral-light`)     | `lutgen` palette name or path                    |
-| `-l, --lum`        | `SW_LUM`                                          | `1.05`                          | Luminosity factor passed to `lutgen`             |
-| `--blur`           | —                                                 | Off                             | Use Gaussian blur instead of RBF                 |
-| `-r, --radius`     | `SW_RADIUS`                                       | `8.0`                           | Gaussian blur radius, blur mode only             |
-| `-s, --shape`      | `SW_SHAPE`                                        | `96.0`                          | Gaussian RBF shape, RBF mode only                |
-| `--no-preserve`    | `SW_PRESERVE=0`                                   | Preserve on                     | Do not preserve original luminosity and contrast |
-| `--refresh`        | —                                                 | Off                             | Regenerate the cached LUT and reapply            |
-| `-o, --output-dir` | —                                                 | `$XDG_CACHE_HOME/sw/wallpapers` | Output directory for rendered images             |
-| `--pool-dir`       | —                                                 | `pool_{dark,light}`             | Rotation pool directory                          |
-| `--set`            | —                                                 | Off                             | Set the last rendered image as the wallpaper     |
-| —                  | `SW_MODE`                                         | `~/.local/state/palette-mode`   | Palette variant (`dark` or `light`)              |
-| —                  | [`XDG_CACHE_HOME`](../glossary.md#xdg_cache_home) | `~/.cache`                      | Base directory for LUT and render caches         |
+| Option             | Environment variable                              | Default                         | Description                                     |
+| :----------------- | :------------------------------------------------ | :------------------------------ | :---------------------------------------------- |
+| `-p, --palette`    | `SW_PALETTE`                                      | `neutral` (`neutral-light`)     | `lutgen` palette name or path                   |
+| `-l, --lum`        | `SW_LUM`                                          | `1.05`                          | Luminosity factor passed to `lutgen`            |
+| `--blur`           | None                                              | Off                             | Use Gaussian blur instead of RBF                |
+| `-r, --radius`     | `SW_RADIUS`                                       | `8.0`                           | Gaussian blur radius, blur mode only            |
+| `-s, --shape`      | `SW_SHAPE`                                        | `96.0`                          | Gaussian RBF shape, RBF mode only               |
+| `--no-preserve`    | `SW_PRESERVE=0`                                   | Preserve on                     | Don't preserve original luminosity and contrast |
+| `--refresh`        | None                                              | Off                             | Regenerate the cached LUT and reapply           |
+| `-o, --output-dir` | None                                              | `$XDG_CACHE_HOME/sw/wallpapers` | Output directory for rendered images            |
+| `--pool-dir`       | None                                              | `pool_{dark,light}`             | Rotation pool directory                         |
+| `--set`            | None                                              | Off                             | Set the last rendered image as the wallpaper    |
+| None               | `SW_MODE`                                         | `~/.local/state/palette-mode`   | Palette variant (`dark` or `light`)             |
+| None               | [`XDG_CACHE_HOME`](../glossary.md#xdg_cache_home) | `~/.cache`                      | Base directory for LUT and render caches        |

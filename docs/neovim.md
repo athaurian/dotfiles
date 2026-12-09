@@ -7,22 +7,21 @@
 Neovim is my editor. I keep its configuration under
 [`home/dot_config/nvim/`](https://github.com/athaurian/dotfiles/tree/main/home/dot_config/nvim/).
 I like it because its design is intentionally modest. I want an editor that
-works exactly the way I expect without adding regular maintenance work. Most
-functionality comes from plugins, which LazyVim supplies and manages.
+works the way I expect without adding regular maintenance work. LazyVim supplies
+most of the plugins and keeps them updated.
 
 ## LazyVim configuration
 
-A configuration written from scratch would duplicate work that LazyVim already
-does. LazyVim lets me keep my overrides small. I can spend more time _actually_
-using the editor instead of learning Neovim's internals just to change its
-behavior. I confine my overrides to five areas, each in its own file under
-`lua/plugins/`:
+Writing a configuration from scratch would duplicate work that LazyVim already
+does. LazyVim lets me keep my overrides small. I can spend more time using the
+editor instead of learning Neovim's internals to change its behavior. I keep my
+overrides to five areas, each in its own file under `lua/plugins/`:
 
-- the colorscheme,
-- Discord presence,
-- the dashboard,
-- session persistence,
-- the Snacks configuration.
+- the colorscheme
+- Discord presence
+- the dashboard
+- session persistence
+- the Snacks configuration
 
 ## Live palette synchronization
 
@@ -34,8 +33,9 @@ behavior. I confine my overrides to five areas, each in its own file under
 Neovim uses `catppuccin` with color slots overridden from `meta/palette.toml`. A
 mode switch reaches running instances in three stages:
 
-1. When you press `$mod+Shift+t` or run `make dark` / `make light`, the flow in
-   [Mode switch behavior](system/palette-system.md#mode-switch-behavior) starts.
+1. When you press `$mod+Shift+t` or run `make dark` / `make light`, the sequence
+   in [Mode switch behavior](system/palette-system.md#mode-switch-behavior)
+   starts.
 2. `chezmoi` rewrites `~/.config/nvim/lua/plugins/colorscheme.lua`.
 3. The watcher in `lua/config/palette.lua` reloads the colorscheme in every
    running instance. No restart is necessary.
@@ -55,14 +55,13 @@ workspace and file details in sensitive repositories by creating an empty
 touch .cordprivate
 ```
 
-A marker file suppresses presence details for a whole project tree: the plugin
-honors `.cordprivate` in any ancestor directory, which means one file at the
-project root covers every file below it. When the marker is found, three fields
-are replaced with a generic editing message:
+A marker file suppresses presence details for a project. The plugin checks for
+`.cordprivate` at the workspace root, or in the current directory when no
+workspace is set. When the marker is found, the plugin replaces three fields
+with a generic editing message:
 
-- the project name,
-- the filename,
-- the repository button.
+- the project name
+- the filename
+- the repository button
 
-The mechanism affects your Discord Rich Presence metadata only; it does not
-alter local editor state.
+This affects only your Discord Rich Presence metadata, not local editor state.

@@ -12,14 +12,14 @@ They fall into two groups.
 
 The pinned Prettier release mistakes `*` and `_` inside LaTeX math spans for
 Markdown emphasis. That misreading corrupts equations and alters table column
-widths when prose wraps. The wrappers protect math spans before handing files to
-Prettier, then restore them unchanged.
+widths when prose wraps. The wrappers protect math spans before they pass files
+to Prettier, then restore them unchanged.
 
-| Script          | Input set                        | Failure                         | Guarantee                                      |
-| :-------------- | :------------------------------- | :------------------------------ | :--------------------------------------------- |
-| `prettier-math` | Files passed on the command line | —                               | Single-line spans keep their character length  |
-| `format-docs`   | `~/.config/prettier/docs.list`   | Exits `1` if the list is absent | The list is machine-local and outside the repo |
-| `format-vault`  | `~/Obsidian`                     | —                               | See the skipped directories below              |
+| Script          | Input set                        | Failure                         | Guarantee                                            |
+| :-------------- | :------------------------------- | :------------------------------ | :--------------------------------------------------- |
+| `prettier-math` | Files passed on the command line | None                            | Single-line spans keep their character length        |
+| `format-docs`   | `~/.config/prettier/docs.list`   | Exits `1` if the list is absent | The list is machine-local and outside the repository |
+| `format-vault`  | `~/Obsidian`                     | None                            | See the skipped directories below                    |
 
 The wrapper protects formulas in three steps:
 
@@ -27,18 +27,19 @@ The wrapper protects formulas in three steps:
 2. Run Prettier.
 3. Restore the original LaTeX.
 
-The vault formatter skips four directories:
+The vault formatter skips five directories:
 
 - `.obsidian`
 - `.trash`
 - `.stfolder`
 - `.stversions`
+- `.venv`
 
-**Note**: Both `format-docs` and `format-vault` rewrite matching files in place.
+Both `format-docs` and `format-vault` rewrite matching files in place.
 
 ## `wlsunset-location`
 
-The location helper refreshes the coordinates consumed by the color-temperature
+The location helper refreshes the coordinates used by the color-temperature
 daemons on both machines.
 
 | Property  | Value                                                              |
@@ -47,23 +48,22 @@ daemons on both machines.
 | Variables | `WLSUNSET_LATITUDE`, `WLSUNSET_LONGITUDE`                          |
 | Consumers | `wlsunset.service` on `thinkpad`, `redshift.service` on `optiplex` |
 
-The location sources are tried in this order:
+The location sources are checked in this order:
 
 1. Explicit `--lat` and `--lon` values, when both are supplied.
-2. [D-Bus](../glossary.md#d-bus) [GeoClue2](../glossary.md#geoclue2), which
-   resolves the location without an outbound request.
+2. [D-Bus](../glossary.md#d-bus) [GeoClue2](../glossary.md#geoclue2), which asks
+   the local location service for a fix.
 3. `ipinfo.io`, `get.geojs.io`, and `ipapi.co`, in that order, when GeoClue2 is
    unavailable or returns no fix.
 
 ### Privacy and write-safety behavior
 
-- **VPN / proxy caveat**: The fallback makes outbound HTTPS requests to
+- **VPN / proxy caveat:** The fallback makes outbound HTTPS requests to
   third-party IP geolocation services. Coordinates then describe the VPN exit
   node instead of your physical location.
-- **Source-tree protection**: Coordinates are live machine state. A write is
-  refused when the output path lies inside any Git working tree or any source
-  tree marked by chezmoi metadata. The exit status for that case is in the table
-  below.
+- **Source-tree protection:** Coordinates are live machine state, so the script
+  refuses a write inside a Git working tree or a chezmoi source tree. It exits
+  `3`.
 
 ### Exit status
 
@@ -98,7 +98,8 @@ review path.
 
 ### Classification
 
-Each item is classified by what `chezmoi apply` would do and what it would risk.
+The classification depends on what `chezmoi apply` would do and what it would
+risk.
 
 | Kind                          | Meaning                                                    | Apply effect        |
 | :---------------------------- | :--------------------------------------------------------- | :------------------ |
@@ -114,10 +115,10 @@ only files that need a decision.
 
 ## Session wrappers (`wrapper_browser.sh` and `wrapper_polkit.sh`)
 
-Neither the compositors nor the systemd user units should hardcode
-machine-specific binary paths. The wrappers resolve those paths at launch:
+Neither the compositors nor the systemd user units hardcode machine-specific
+binary paths. The wrappers resolve them at launch:
 
 | Wrapper              | Selects                                                                  |
 | :------------------- | :----------------------------------------------------------------------- |
-| `wrapper_browser.sh` | `helium-browser`, falling back to Chromium or Firefox                    |
+| `wrapper_browser.sh` | `$BROWSER`, then `helium-browser`, Firefox, Chromium, or Google Chrome   |
 | `wrapper_polkit.sh`  | The first available [Polkit](../glossary.md#polkit) authentication agent |

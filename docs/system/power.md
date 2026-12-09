@@ -1,19 +1,21 @@
 # Battery charge limit
 
 Thresholds apply only where the kernel exposes writable charge attributes. Other
-hosts are skipped, as described below. The configuration uses two values and two
-attributes.
+hosts are skipped when the attributes are absent. The configuration uses two
+values and two attributes.
 
 | Setting            | Value | Requires                         |
 | :----------------- | :---- | :------------------------------- |
 | Start threshold    | 75%   | `charge_control_start_threshold` |
 | Stop threshold     | 80%   | `charge_control_end_threshold`   |
-| Attribute location | —     | `/sys/class/power_supply/`       |
-| Installed by       | —     | `chezmoi apply`                  |
+| Attribute location | None  | `/sys/class/power_supply/`       |
+| Installed by       | None  | `chezmoi apply`                  |
 
-The threshold is firmware state rather than a configuration file. It disappears
-after an unclean shutdown, and the controller emits `change` events while the
-system runs. Two installers restore it:
+## Installers
+
+The threshold is firmware state, not a configuration file. It disappears after
+an unclean shutdown, and the controller emits `change` events while the system
+runs. Two installers restore it:
 
 | Mechanism                          | Trigger                   | Action                                      |
 | :--------------------------------- | :------------------------ | :------------------------------------------ |
@@ -22,19 +24,20 @@ system runs. Two installers restore it:
 
 ## Hardware behavior and skipped hosts
 
-Drivers and firmware do not always support the full configuration. The table
-below records the resulting behavior.
+Drivers and firmware don't always support the full configuration.
 
-| Situation                                  | Result                                                      |
-| :----------------------------------------- | :---------------------------------------------------------- |
-| The driver rounds a written value          | The kernel uses the nearest supported threshold             |
-| Only `charge_control_end_threshold` exists | The battery gets the `80%` stop limit without a start limit |
+| Situation                                  | Result                                                          |
+| :----------------------------------------- | :-------------------------------------------------------------- |
+| The driver rounds a written value          | The kernel uses the nearest supported threshold                 |
+| Only `charge_control_end_threshold` exists | The battery receives the `80%` stop limit without a start limit |
 
-The service log records the values the kernel reports. The verification block
-below shows the inspection command.
+The service log records the values the kernel reports. The verification section
+shows the inspection command.
+
+### Skipped hosts
 
 The installer evaluates the host before prompting for privilege elevation and
-exits early in the following cases:
+exits early in these cases:
 
 | Host condition                                                                                             | Skip reason                                                                      |
 | :--------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
@@ -54,8 +57,8 @@ chezmoi apply
 
 ## Verification
 
-The commands below use `BAT0` as the battery name. Substitute the name reported
-by the system if it differs.
+The commands use `BAT0` as the battery name. Substitute the name the system
+reports if it differs.
 
 ```bash
 cat /sys/class/power_supply/BAT0/charge_control_start_threshold
@@ -65,8 +68,8 @@ journalctl -b -u charge-threshold.service
 
 ## Removal
 
-`chezmoi` does not track or purge root-owned files outside `$HOME`. The
-installed artifacts must therefore be removed explicitly:
+`chezmoi` doesn't track or purge root-owned files outside `$HOME`. Remove the
+installed artifacts explicitly:
 
 ```bash
 sudo systemctl disable --now charge-threshold.service

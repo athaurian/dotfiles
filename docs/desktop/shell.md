@@ -7,18 +7,20 @@ readline behavior, environment defaults, and a small number of helpers.
 
 Each setting changes one aspect of the interactive shell or of child processes.
 
-| Setting                | Value                    | Effect                                                              |
-| :--------------------- | :----------------------- | :------------------------------------------------------------------ |
-| `set -o vi`            | Vi editing mode          | Command-line editing uses Vi keybindings rather than Emacs defaults |
-| `PYTHONPYCACHEPREFIX`  | `~/.cache/python`        | Python bytecode caches are kept outside the working tree            |
-| `EDITOR`               | `nvim`                   | Default editor                                                      |
-| `BROWSER`              | `helium-browser`         | Default browser                                                     |
-| `FILE_MANAGER`         | `thunar`                 | Default file manager                                                |
-| `PASSWORD_MANAGER`     | `keepassxc`              | Default password manager                                            |
-| `QT_QPA_PLATFORMTHEME` | `qt6ct`                  | Qt theme platform                                                   |
-| `zoxide`               | Initialized when present | Directory jumping ranked by frequency and recency                   |
-| `fnm`                  | Initialized when present | Node version management                                             |
-| `fzf`                  | Initialized when present | Fuzzy completion and keybindings                                    |
+| Setting                | Value                    | Effect                                                             |
+| :--------------------- | :----------------------- | :----------------------------------------------------------------- |
+| `set -o vi`            | Vi editing mode          | Command-line editing uses Vi keybindings instead of Emacs defaults |
+| `PYTHONPYCACHEPREFIX`  | `~/.cache/python`        | Python bytecode caches are kept outside the working tree           |
+| `EDITOR`               | `nvim`                   | Default editor                                                     |
+| `BROWSER`              | `helium-browser`         | Default browser                                                    |
+| `FILE_MANAGER`         | `thunar`                 | Default file manager                                               |
+| `PASSWORD_MANAGER`     | `keepassxc`              | Default password manager                                           |
+| `QT_QPA_PLATFORMTHEME` | `qt6ct`                  | Qt theme platform                                                  |
+| `zoxide`               | Initialized when present | Directory jumping ranked by frequency and recency                  |
+| `fnm`                  | Initialized when present | Node version management                                            |
+| `fzf`                  | Initialized when present | Fuzzy completion and keybindings                                   |
+
+## Cached location data
 
 Coordinates are cached in one file so that no consumer has to issue a
 geolocation request at startup. The writer is documented under
@@ -27,6 +29,8 @@ geolocation request at startup. The writer is documented under
 | Property   | Value                    |
 | :--------- | :----------------------- |
 | Cache file | `~/.config/wlsunset.env` |
+
+### Consumers
 
 | Consumer                  | Mechanism                                |
 | :------------------------ | :--------------------------------------- |

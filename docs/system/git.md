@@ -1,36 +1,30 @@
 # Git
 
-The Git configuration file applies to every repository on both machines. It
-establishes three properties: a verifiable identity, a rebase-oriented workflow,
-and a set of short aliases for routine commands.
+The Git configuration applies to every repository on both machines. It sets up a
+verifiable identity, a rebase-oriented workflow, and short aliases for routine
+commands.
 
 ## Identity and signing
 
 Every commit and tag carries an [OpenPGP](../glossary.md#openpgp) signature made
-with the key below. The commit editor receives the staged diff so that the final
-review occurs at commit time rather than after the fact.
+with the key below. The commit editor shows the staged diff, so the final review
+happens at commit time, not after it.
 
-| Setting           | Value              | Effect                                          |
-| :---------------- | :----------------- | :---------------------------------------------- |
-| `user.signingkey` | `6A5CDB74309F53EA` | The OpenPGP key used for signatures             |
-| `gpg.format`      | `openpgp`          | Signatures use OpenPGP rather than SSH or X.509 |
-| `commit.gpgsign`  | `true`             | Commits are signed                              |
-| `tag.gpgSign`     | `true`             | Tags are signed                                 |
-| `commit.verbose`  | `true`             | The commit editor shows the staged diff         |
+| Setting           | Value              | Effect                                   |
+| :---------------- | :----------------- | :--------------------------------------- |
+| `user.signingkey` | `6A5CDB74309F53EA` | The OpenPGP key used for signatures      |
+| `gpg.format`      | `openpgp`          | Signatures use OpenPGP, not SSH or X.509 |
+| `commit.gpgsign`  | `true`             | Commits are signed                       |
+| `tag.gpgSign`     | `true`             | Tags are signed                          |
+| `commit.verbose`  | `true`             | The commit editor shows the staged diff  |
 
-Credentials are delegated to the GitHub CLI.
-
-| Host              | Credential provider |
-| :---------------- | :------------------ |
-| `github.com`      | `gh`                |
-| `gist.github.com` | `gh`                |
+The GitHub CLI supplies credentials for `github.com` and `gist.github.com`.
 
 ### Passphrase cache
 
-`gpg-agent` stores passphrases in memory so that repeated signatures do not
-require a fresh pinentry prompt. The cache settings are stored in
-`~/.gnupg/gpg-agent.conf`, which chezmoi deploys from
-`home/private_dot_gnupg/private_gpg-agent.conf`.
+`gpg-agent` stores passphrases in memory, so repeated signatures don't prompt
+for a passphrase again. Chezmoi deploys the cache settings to
+`~/.gnupg/gpg-agent.conf` from `home/private_dot_gnupg/private_gpg-agent.conf`.
 
 | Setting                 | Value  | Effect                                                |
 | :---------------------- | :----- | :---------------------------------------------------- |
@@ -45,16 +39,16 @@ require a fresh pinentry prompt. The cache settings are stored in
 - **Permissions.** The `private_` attributes deploy the directory as mode `0700`
   and the file as mode `0600`.
 - **Contents.** The file stores only cache lifetimes. It contains no key
-  material and does not select a pinentry program.
-- **Activation.** `gpgconf --reload gpg-agent` applies a change, otherwise the
+  material and doesn't select a pinentry program.
+- **Activation.** `gpgconf --reload gpg-agent` applies a change. Without it, the
   next agent start does.
 - **Packages.** `gnupg` installs the agent binary and `pinentry` installs the
   prompt program.
 
 ## Defaults
 
-The following settings define the repository workflow. Rebasing preserves a
-linear history, conflict markers retain the common ancestor, and
+These settings define the repository workflow. Rebasing keeps history linear,
+conflict markers keep the common ancestor, and
 [recorded resolutions](../glossary.md#rerere) are reused across rebases.
 
 | Setting                | Value                             | Effect                                                        |
@@ -73,8 +67,8 @@ linear history, conflict markers retain the common ancestor, and
 
 ## Aliases
 
-The everyday shortcuts abbreviate commands that are frequent but lengthy. The
-`sw` alias is unrelated to the `sw` wallpaper utility.
+The everyday shortcuts shorten frequent commands. The `sw` alias is unrelated to
+the `sw` wallpaper utility.
 
 | Alias     | Expands to                               | Effect                                   |
 | :-------- | :--------------------------------------- | :--------------------------------------- |
@@ -93,9 +87,11 @@ The everyday shortcuts abbreviate commands that are frequent but lengthy. The
 | `p`       | `push`                                   | Push the current branch                  |
 | `pl`      | `pull`                                   | Pull, with rebasing from `pull.rebase`   |
 | `pom`     | `push origin main`                       | Push the main branch to origin           |
-| `last`    | `log -1 --stat`                          | Inspect the latest commit                |
+| `last`    | `log -1 --stat`                          | Inspect the most recent commit           |
 | `lg`      | `log --oneline --graph --decorate --all` | Browse the whole history graph           |
-| `vsig`    | `log --show-signature -1`                | Verify the latest signature              |
+| `vsig`    | `log --show-signature -1`                | Verify the most recent signature         |
+
+### Destructive aliases
 
 A second group changes history or overwrites remote state. I list these
 separately because each can discard work, publish it irreversibly, or commit
@@ -104,6 +100,6 @@ more than the staged set:
 | Alias   | Command                                                          | Effect                                                        |
 | :------ | :--------------------------------------------------------------- | :------------------------------------------------------------ |
 | `ca`    | `commit --amend --no-edit`                                       | Amends the current commit with staged changes                 |
-| `undo`  | `reset --soft HEAD~1`                                            | Drops the last commit and leaves its changes staged           |
+| `undo`  | `reset --soft HEAD~1`                                            | Drops the last commit and keeps its changes staged            |
 | `wip`   | `!git add -A && git commit -m 'wip: work in progress [skip ci]'` | Commits every change, including untracked files               |
 | `pushf` | `push --force-with-lease`                                        | Force-pushes, refusing when the remote branch has new commits |

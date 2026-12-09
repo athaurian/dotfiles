@@ -11,7 +11,7 @@ Prettier wrapper that prevents formatting changes inside math formulas.
 | Upstream report   | [issue #20199](https://github.com/prettier/prettier/issues/20199)           |
 
 The Markdown formatter parses inline math as regular text. When a paragraph
-contains multiple formulas with asterisks or underscores, Prettier treats those
+contains more than one formula with asterisks or underscores, Prettier treats those
 characters as emphasis markers and rewrites them:
 
 | Before                | After                 |
@@ -23,10 +23,10 @@ characters as emphasis markers and rewrites them:
 Prettier requires two markers to form an emphasis pair:
 
 - **One emphasis marker in a paragraph:** A paragraph containing `$x^*$` has
-  only one asterisk. No pair can be formed, and the formula remains unchanged.
+  only one asterisk. Prettier can't form a pair, so the formula remains unchanged.
 - **Two or more markers in a paragraph:** Prettier pairs the markers across the
-  paragraph, whether they occur in one formula or in several, and applies the
-  rewrite shown in the table above.
+  paragraph, whether they occur in one formula or across different formulas,
+  and applies the rewrite shown in the table above.
 
 ## Wrapper operation
 
@@ -41,11 +41,11 @@ The wrapper protects formulas in three steps:
 - **One construct per file:** Each Markdown file tests a single math construct
   so that a test failure points to one exact cause.
 - **Full Markdown formatting:** Running Prettier on complete Markdown files
-  verifies that surrounding paragraph formatting does not corrupt the restored
+  verifies that surrounding paragraph formatting doesn't corrupt the restored
   formulas.
 - **Span comparison:** The test runner extracts every formula before and after
   formatting and asserts that they match. Any file without a detected formula
-  fails by default so that typos or empty files cannot pass silently.
+  fails by default so that typos or empty files can't pass silently.
 
 ## Supported syntax and limits
 
@@ -56,12 +56,12 @@ The wrapper protects formulas in three steps:
 
 ## Intentional exceptions
 
-Three corpus files contain no closed math span. Because there are no formula
-spans to compare, the runner allowlists them by name and asserts that each file
-remains unchanged:
+Three corpus files contain no closed math span. With no formula spans to
+compare, the runner allowlists them by name and asserts that each file remains
+unchanged:
 
 | File                     | Construct                                             |
 | :----------------------- | :---------------------------------------------------- |
 | `29-escaped-dollar.md`   | Escaped dollars: literal text that must stay literal   |
-| `33-unclosed.md`         | Unclosed inline math: no closing `$` should be added  |
-| `43-display-unclosed.md` | Unclosed display math: no closing `$$` should be added |
+| `33-unclosed.md`         | Unclosed inline math: no closing `$` is added        |
+| `43-display-unclosed.md` | Unclosed display math: no closing `$$` is added      |

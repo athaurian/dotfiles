@@ -1,9 +1,9 @@
 # Screenshots, lock, and idle
 
-Every screenshot is saved to `~/Pictures/Screenshots/` with a timestamped
-filename and copied to the clipboard at the same time. Capture commands differ
-between profiles because Wayland and X11 expose different window-information
-interfaces.
+Captures are copied to the clipboard. With `satty`, the edited image is also
+saved to `~/Pictures/Screenshots/` with a timestamped filename when you save it.
+The i3 Flameshot capture saves directly. Capture commands differ between
+profiles because Wayland and X11 expose different window-information interfaces.
 
 ## Shortcuts
 
@@ -22,7 +22,7 @@ they use different interfaces and capture tools.
 
 | Machine    | Geometry source                                   | Capture tool                    | Interaction                                   |
 | :--------- | :------------------------------------------------ | :------------------------------ | :-------------------------------------------- |
-| `thinkpad` | Sway window tree via `swaymsg -t get_tree`        | `grim` on the focused rectangle | Captures directly; no region-selection prompt |
+| `thinkpad` | Sway window tree from `swaymsg -t get_tree`       | `grim` on the focused rectangle | Captures directly. No region-selection prompt |
 | `optiplex` | `xdotool getactivewindow` and `getwindowgeometry` | `flameshot gui -c --region`     | Opens Flameshot on the supplied rectangle     |
 
 ## Lock screen
@@ -34,7 +34,7 @@ they use different interfaces and capture tools.
 
 While the screen is locked on `thinkpad`, the locked idle unit shortens the
 display-off timeout. Waking the screen to check a notification turns the
-backlight back off quickly if you do not unlock. The unlock action swaps the
+backlight back off quickly if you don't unlock. The unlock action swaps the
 normal idle unit back in.
 
 ## Regenerating documentation screenshots

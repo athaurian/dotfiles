@@ -1,14 +1,14 @@
 # Development
 
-All tooling runs from the `chezmoi` checkout root because the Make targets refer
-to repository-relative paths. The available entry points are listed in the
-tables below.
+All tooling runs from the `chezmoi` checkout root because the Make targets use
+repository-relative paths. `make help` lists every target. The tables below
+cover the layout and the checks.
 
 ## Repository layout
 
 | Path                     | Contents                                                                        |
 | :----------------------- | :------------------------------------------------------------------------------ |
-| `home/`                  | The `chezmoi` source tree; `.chezmoiroot` maps it onto `$HOME`                  |
+| `home/`                  | The `chezmoi` source tree. `.chezmoiroot` maps it onto `$HOME`                  |
 | `data/`                  | Inputs copied into the source: `packages.json` and charge-threshold rules       |
 | `meta/`                  | `palette.toml`, its generator, Neovim probes, and capture tooling               |
 | `tests/`                 | Regression corpora and sandboxed helper tests, such as `prettier-math` and `wm` |
@@ -16,19 +16,17 @@ tables below.
 | `overrides/`             | Site template overrides                                                         |
 | `home/.chezmoidata.toml` | Hand-maintained fonts, theme and icon names, cursor, and X11 idle timings       |
 
-| Entry point | Purpose                    |
-| :---------- | :------------------------- |
-| `make help` | Enumerate all Make targets |
+### Duplicated configuration
 
-Some configuration must be kept identical in more than one location.
+One setting must stay identical in two locations.
 
-| Duplicated content                       | Locations that must change together                                                                                               |
-| :--------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| `forge` key import and repository stanza | [Installation](installation.md#1-add-the-forge-package-repository); `home/.chezmoiscripts/run_onchange_before_onboarding.sh.tmpl` |
+| Duplicated content                       | Locations that must change together                                                                                                  |
+| :--------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `forge` key import and repository stanza | [Installation](installation.md#1-add-the-forge-package-repository) and `home/.chezmoiscripts/run_onchange_before_onboarding.sh.tmpl` |
 
 ## Window manager helpers
 
-The Sway and i3 session scripts share their logic through three libraries in
+The Sway and i3 session scripts share their logic through five libraries in
 `home/dot_local/lib/`.
 
 | Library             | Scope                                     |
@@ -36,11 +34,13 @@ The Sway and i3 session scripts share their logic through three libraries in
 | `lib_wm.sh`         | Backend selection and IPC dispatch        |
 | `lib_scratchpad.sh` | Scratchpad state and show, focus, or hide |
 | `lib_pick.sh.tmpl`  | fuzzel or rofi menu                       |
+| `lib_runtime.sh`    | Runtime directory and shared toggle state |
+| `lib_session.sh`    | Session notifications and manager helpers |
 
 The backend is selected at runtime. Sway exports both `SWAYSOCK` and `I3SOCK`,
 so `SWAYSOCK` takes precedence. `tests/wm/run.sh` exercises both backends with
-fake IPC clients and tree fixtures. Mechanisms that genuinely differ, such as
-the lockers, idle managers, and session startup, stay in the per-machine trees.
+fake IPC clients and tree fixtures. Mechanisms that differ, such as the lockers,
+idle managers, and session startup, stay in the per-machine trees.
 
 ## Package model
 
@@ -49,11 +49,13 @@ onboarding script consumes five top-level keys:
 
 | Key        | Installer | Contents                                                                                  | Failure behavior                           |
 | :--------- | :-------- | :---------------------------------------------------------------------------------------- | :----------------------------------------- |
-| `pacman`   | `pacman`  | Official-repository packages grouped into `desktop`, `system`, `tui`, `fonts`, and `apps` | —                                          |
-| `cachyos`  | `pacman`  | Packages from the CachyOS repository                                                      | —                                          |
-| `custom`   | `pacman`  | Packages from the `forge` repository                                                      | —                                          |
+| `pacman`   | `pacman`  | Official-repository packages grouped into `desktop`, `system`, `tui`, `fonts`, and `apps` | None                                       |
+| `cachyos`  | `pacman`  | Packages from the CachyOS repository                                                      | None                                       |
+| `custom`   | `pacman`  | Packages from the `forge` repository                                                      | None                                       |
 | `aur`      | `paru`    | AUR packages                                                                              | The script exits `1` when `paru` is absent |
-| `machines` | `pacman`  | Per-hostname extras, with `thinkpad` as the fallback for other hosts                      | —                                          |
+| `machines` | `pacman`  | Per-hostname extras, with `thinkpad` as the fallback for other hosts                      | None                                       |
+
+### Consistency mechanisms
 
 Three mechanisms keep package state consistent with the rest of the source tree.
 
@@ -64,7 +66,7 @@ Three mechanisms keep package state consistent with the rest of the source tree.
 | Hostname test                                | Identical to the one in [`home/.chezmoiignore`](glossary.md#chezmoi-special-files) |
 
 Because package selection and file deployment share one hostname test, a host
-cannot receive one profile's packages with another profile's configuration.
+can't receive one profile's packages with another profile's configuration.
 
 ## Formatting and linting
 
@@ -77,13 +79,13 @@ cannot receive one profile's packages with another profile's configuration.
 
 Each headless verification step has a dedicated target, which localizes a
 failure to one component. `make check` runs the aggregate set in one command. It
-has one ordering constraint: some checks render chezmoi templates that read the
-derived palette files. Regeneration must precede them. Checks that require
-machine state unavailable in CI are excluded and remain local.
+has one ordering constraint. Checks that render `chezmoi` templates read the
+derived palette files, so regeneration must run first. Checks that require
+machine state unavailable in CI stay local.
 
 | Target                     | Scope                                                                         | In aggregate | CI workflow  |
 | :------------------------- | :---------------------------------------------------------------------------- | :----------- | :----------- |
-| `make check`               | Runs the targets marked Yes below, beginning with `make palette`              | —            | Not used     |
+| `make check`               | Runs the targets marked Yes below, beginning with `make palette`              | All          | Not used     |
 | `make check-mpris`         | Ruff, mypy, and unit tests for the shared MPRIS poller                        | Yes          | `checks`     |
 | `make check-sw`            | Ruff, mypy, and unit tests for the `sw` wallpaper utility                     | Yes          | `checks`     |
 | `make check-calibre`       | Ruff, mypy, and unit tests for the Calibre sync scripts                       | Yes          | `checks`     |
@@ -96,29 +98,5 @@ machine state unavailable in CI are excluded and remain local.
 | `make check-nvim`          | StyLua over the Neovim Lua sources                                            | Yes          | `checks`     |
 | `make check-launcher`      | Compiles the `launcher_dim` helper for Wayland and X11                        | Yes          | `checks`     |
 | `make check-fonts`         | Asserts that the documentation site loads fonts from the shared theme         | Yes          | `build-site` |
-| `make check-config`        | Runs each installed program's config validator against the applied files      | No           | Local only   |
+| `make check-config`        | Runs each installed program's configuration validator against applied files   | No           | Local only   |
 | `make check-probe`         | Compares the deployed Neovim highlights against the palette                   | No           | Local only   |
-
-| Local-only target   | Requirement                |
-| :------------------ | :------------------------- |
-| `make check-config` | An applied configuration   |
-| `make check-probe`  | A live Neovim installation |
-
-The `build-site` workflow additionally runs the formatting check and the site
-build. Both rows appear in the Formatting and Site tables.
-
-Regenerating tracked derived files can dirty the working tree. The regenerated
-files must be committed together with the palette change that produced them.
-
-| File class               | Tracked | Commit                              |
-| :----------------------- | :------ | :---------------------------------- |
-| Tracked derived files    | Yes     | With the originating palette change |
-| `home/.chezmoidata.yaml` | No      | Never (gitignored)                  |
-
-## Site and screenshots
-
-| Target        | Action                                                                                                                                                   |
-| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `make site`   | Builds the documentation site into `site/` with `--strict`.                                                                                              |
-| `make shots`  | Refreshes the automatic screenshot captures; see [Screenshots, lock, and idle](desktop/screenshots-lock-idle.md#regenerating-documentation-screenshots). |
-| `make social` | Rebuilds the Open Graph banner.                                                                                                                          |

@@ -7,8 +7,8 @@ contrast, the clipboard picker is a `kitty` window driven by `fzf`. The
 [machine comparison](../machines.md#differences-between-thinkpad-and-optiplex)
 lists the full set of per-host choices.
 
-Pressing a picker's keybinding a second time while it is open closes the picker
-instead of spawning a duplicate window.
+A second press closes a focused picker. The clipboard and dropdown-terminal
+bindings focus an open but unfocused picker instead of hiding it.
 
 <figure class="screenshot">
   <img src="../images/picker-dim-light.webp#only-light" alt="The application launcher centered over a dimmed Neovim window.">
@@ -71,7 +71,7 @@ inline image previews.
 
 | Property       | Value                            |
 | :------------- | :------------------------------- |
-| Window class   | `clipboard_term`                 |
+| Window title   | `clipboard_term`                 |
 | History source | `cliphist`                       |
 | Image previews | Rendered inline by `kitten icat` |
 

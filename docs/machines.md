@@ -1,15 +1,14 @@
 # Machines
 
-The `chezmoi` source tree targets two machines. Hostname is the selection
-mechanism: any hostname other than `optiplex` resolves to the `thinkpad`
-profile.
+The `chezmoi` source tree targets two machines. The hostname selects the
+profile. Any hostname other than `optiplex` resolves to `thinkpad`.
 
 - **`thinkpad` (ThinkPad L14 Gen 1):** Runs Sway on
   [Wayland](glossary.md#wayland). This is the default profile.
 - **`optiplex` (Dell OptiPlex 5060):** Carries an NVIDIA GeForce GT 630 (rev. 2)
   on the legacy proprietary driver branch. Because Wayland sessions were
-  unreliable on that combination in my testing, I run i3 on
-  [X11](glossary.md#x11) on this machine.
+  unreliable on that combination in my testing, the `optiplex` profile uses i3
+  on [X11](glossary.md#x11).
 
 ## Differences between `thinkpad` and `optiplex`
 
@@ -36,17 +35,17 @@ Both machines use the same applications for these roles:
 
 The display-server layer changes the tools chosen for these roles:
 
-| Role                 | `thinkpad` (Wayland)                         | `optiplex` (X11)                                |
-| :------------------- | :------------------------------------------- | :---------------------------------------------- |
-| Window manager       | Sway                                         | i3 + `picom`                                    |
-| Status bar           | Waybar                                       | Polybar (`polybar-pinned` for 1366px displays)  |
-| App launcher & menus | `fuzzel`                                     | `rofi`                                          |
-| Wallpaper daemon     | `awww`                                       | `feh`                                           |
-| Screen lock          | `swaylock`                                   | `i3lock`                                        |
-| Idle manager         | `swayidle`                                   | `xss-lock` + X11 DPMS                           |
-| Night light          | `wlsunset`                                   | `redshift`                                      |
-| Screenshots          | `grim` + `slurp`                             | `flameshot`                                     |
-| Clipboard history    | `cliphist` + `wl-paste` + `clipboard-picker` | Standard X11 selection only (no history picker) |
+| Role                   | `thinkpad` (Wayland)                         | `optiplex` (X11)                                |
+| :--------------------- | :------------------------------------------- | :---------------------------------------------- |
+| Window manager         | Sway                                         | i3 + `picom`                                    |
+| Status bar             | Waybar                                       | Polybar (`polybar-pinned` for 1366px displays)  |
+| App launcher and menus | `fuzzel`                                     | `rofi`                                          |
+| Wallpaper daemon       | `awww`                                       | `feh`                                           |
+| Screen lock            | `swaylock`                                   | `i3lock`                                        |
+| Idle manager           | `swayidle`                                   | `xss-lock` + X11 DPMS                           |
+| Night light            | `wlsunset`                                   | `redshift`                                      |
+| Screenshots            | `grim` + `slurp`                             | `flameshot`                                     |
+| Clipboard history      | `cliphist` + `wl-paste` + `clipboard-picker` | Standard X11 selection only (no history picker) |
 
 Focused-window capture is the most consequential behavioral difference between
 the profiles. See

@@ -4,21 +4,19 @@ template: home.html
 
 # dotfiles
 
-This is the documentation index. If you want an overview instead, see
-[the project's README.md](https://github.com/athaurian/dotfiles/blob/main/README.md).
-For the complete keybinding reference, see
-[Keybindings](desktop/keybindings.md).
+This is the documentation index. For an overview instead, see the
+[project README](https://github.com/athaurian/dotfiles/blob/main/README.md). The
+complete keybinding reference is in [Keybindings](desktop/keybindings.md).
 
 ## Start here
 
 1. Follow [Installation](installation.md) to prepare the host and deploy the
    configuration.
-2. Read [Machines](machines.md) to identify the profile that applies to a given
-   host.
-3. Use the Desktop and System tables below to find the component whose behavior
-   you need to understand.
+2. Read [Machines](machines.md) to find the profile for a host.
+3. Use the Desktop and System tables below to find the component you need to
+   understand.
 
-The remaining pages can be read independently once these three are understood.
+You can read the remaining pages independently after these three.
 
 ## Guides
 
