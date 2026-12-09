@@ -31,7 +31,10 @@ wm_msg() {
 wm_exec() {
 	case "$(wm_backend)" in
 	sway) swaymsg exec "$1" ;;
-	i3) i3-msg exec --no-startup-id "$1" ;;
+	# i3-msg parses its own options before the message, so a bare
+	# --no-startup-id argument is rejected there. Send the whole i3 command
+	# as one message argument instead.
+	i3) i3-msg "exec --no-startup-id $1" ;;
 	*) return 1 ;;
 	esac
 }

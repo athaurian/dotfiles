@@ -47,6 +47,16 @@ cp "$repo"/home/dot_local/lib/lib_scratchpad.sh "$tmp/home/.local/lib/"
 
 cat >"$tmp/bin/fake-ipc" <<'EOF'
 #!/usr/bin/env sh
+# i3-msg parses its own options before the message. A bare --no-startup-id
+# argument is rejected there, unlike the same text inside the message.
+if [ "${0##*/}" = i3-msg ]; then
+	for arg in "$@"; do
+		if [ "$arg" = --no-startup-id ]; then
+			printf "i3-msg: unrecognized option '%s'\n" "$arg" >&2
+			exit 1
+		fi
+	done
+fi
 case "${1:-} ${2:-}" in
 "-t get_tree") cat "$FAKE_TREE" ;;
 "-t get_marks") printf '%s\n' "${FAKE_MARKS:-[]}" ;;
@@ -100,8 +110,14 @@ dispatch() {
 	else
 		I3SOCK=/run/i3.sock
 	fi
+	if [ "$t_state" = absent ]; then
+		t_marks='[]'
+	else
+		t_marks='["drop_term"]'
+	fi
 	: >"$tmp/log"
 	FAKE_TREE="$repo/tests/wm/fixtures/tree-$t_state.json" \
+		FAKE_MARKS="$t_marks" \
 		FAKE_LOG="$tmp/log" \
 		scratchpad_dispatch drop_term >/dev/null 2>&1 || true
 	cat "$tmp/log"
@@ -158,6 +174,8 @@ assert_contains "toggle sway visible focuses" "] focus" "$(toggle sway visible '
 assert_contains "toggle sway focused hides" "move scratchpad" "$(toggle sway focused '["drop_term"]')"
 assert_contains "toggle sway absent spawns" "exec kitty --title=drop_term" "$(toggle sway absent '[]')"
 assert_contains "toggle i3 absent spawns" "exec --no-startup-id kitty --name scratchpad_term" "$(toggle i3 absent '[]')"
+# Existence comes from the marks, so a launch never pays for the tree scan.
+assert_contains "toggle i3 absent marks spawns despite tree" "exec --no-startup-id kitty --name scratchpad_term" "$(toggle i3 visible '[]')"
 
 # Picker dispatch, rendered the way chezmoi deploys it.
 if command -v chezmoi >/dev/null 2>&1; then

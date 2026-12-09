@@ -43,8 +43,11 @@ scratchpad_hide() {
 
 # scratchpad_dispatch MARK shows, focuses, or hides the marked window.
 # Returns 1 when the window does not exist, so the caller can spawn it.
-# A failed tree query does nothing rather than risk a duplicate window.
+# The mark check is one small IPC query. The full tree scan runs only when
+# the window exists, so a launch pays no tree-scan cost. A failed tree query
+# does nothing rather than risk a duplicate window.
 scratchpad_dispatch() {
+	scratchpad_has "$1" || return 1
 	scratch_state=$(scratchpad_state "$1") || scratch_state=unknown
 	case "$scratch_state" in
 	focused) scratchpad_hide "$1" ;;
