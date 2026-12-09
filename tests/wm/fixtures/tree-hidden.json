@@ -1,0 +1,28 @@
+{
+  "type": "root",
+  "nodes": [
+    {
+      "type": "output",
+      "nodes": [
+        {
+          "type": "workspace",
+          "name": "__i3_scratch",
+          "nodes": [],
+          "floating_nodes": [
+            {
+              "type": "floating_con",
+              "id": 42,
+              "marks": ["drop_term"],
+              "app_id": "kitty",
+              "window": null,
+              "focused": false,
+              "scratchpad_state": "changed",
+              "nodes": [],
+              "floating_nodes": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

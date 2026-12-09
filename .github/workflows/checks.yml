@@ -76,13 +76,16 @@ jobs:
           pacman-key --init
           pacman-key --populate archlinux
           .github/scripts/retry.sh pacman -Syu --noconfirm --noprogressbar
-          .github/scripts/retry.sh pacman -S --noconfirm --needed --noprogressbar make python uv chezmoi stylua gcc pkgconf wayland wayland-protocols libx11 libxext
+          .github/scripts/retry.sh pacman -S --noconfirm --needed --noprogressbar make python uv chezmoi stylua gcc pkgconf wayland wayland-protocols libx11 libxext jq
 
       - name: Generate the palette data
         run: make palette MODE=light
 
       - name: Check the shell scripts
         run: make check-shell
+
+      - name: Check the shared window manager helpers
+        run: make check-wm
 
       - name: Check the Neovim sources
         run: make check-nvim

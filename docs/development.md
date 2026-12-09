@@ -6,15 +6,15 @@ tables below.
 
 ## Repository layout
 
-| Path                     | Contents                                                                  |
-| :----------------------- | :------------------------------------------------------------------------ |
-| `home/`                  | The `chezmoi` source tree; `.chezmoiroot` maps it onto `$HOME`            |
-| `data/`                  | Inputs copied into the source: `packages.json` and charge-threshold rules |
-| `meta/`                  | `palette.toml`, its generator, Neovim probes, and capture tooling         |
-| `tests/`                 | Regression corpora that span scripts, such as `prettier-math`             |
-| `docs/`                  | This documentation site, configured by `zensical.toml`                    |
-| `overrides/`             | Site template overrides                                                   |
-| `home/.chezmoidata.toml` | Hand-maintained fonts, theme and icon names, cursor, and X11 idle timings |
+| Path                     | Contents                                                                        |
+| :----------------------- | :------------------------------------------------------------------------------ |
+| `home/`                  | The `chezmoi` source tree; `.chezmoiroot` maps it onto `$HOME`                  |
+| `data/`                  | Inputs copied into the source: `packages.json` and charge-threshold rules       |
+| `meta/`                  | `palette.toml`, its generator, Neovim probes, and capture tooling               |
+| `tests/`                 | Regression corpora and sandboxed helper tests, such as `prettier-math` and `wm` |
+| `docs/`                  | This documentation site, configured by `zensical.toml`                          |
+| `overrides/`             | Site template overrides                                                         |
+| `home/.chezmoidata.toml` | Hand-maintained fonts, theme and icon names, cursor, and X11 idle timings       |
 
 | Entry point | Purpose                    |
 | :---------- | :------------------------- |
@@ -91,6 +91,7 @@ machine state unavailable in CI are excluded and remain local.
 | `make check-prettier-math` | Regression corpus for the `prettier-math` wrapper                             | Yes          | `checks`     |
 | `make check-meta`          | Ruff, StyLua, and mypy for the repository tooling in `meta/`                  | Yes          | `checks`     |
 | `make check-shell`         | ShellCheck and shfmt over repository shell scripts, rendering templates first | Yes          | `checks`     |
+| `make check-wm`            | Sandboxed checks of the shared window manager helpers on both backends        | Yes          | `checks`     |
 | `make check-nvim`          | StyLua over the Neovim Lua sources                                            | Yes          | `checks`     |
 | `make check-launcher`      | Compiles the `launcher_dim` helper for Wayland and X11                        | Yes          | `checks`     |
 | `make check-fonts`         | Asserts that the documentation site loads fonts from the shared theme         | Yes          | `build-site` |

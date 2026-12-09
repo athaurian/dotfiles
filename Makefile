@@ -23,7 +23,7 @@ WAYLAND_LIBS = $(shell pkg-config --libs wayland-client)
 WAYLAND_PROTOCOLS = $(shell pkg-config --variable=pkgdatadir wayland-protocols)
 X11_CFLAGS = $(shell pkg-config --cflags x11 xext)
 X11_LIBS = $(shell pkg-config --libs x11 xext)
-SHELL_FILES := $(shell find home meta .github -type f -name '*.sh' | sort)
+SHELL_FILES := $(shell find home meta .github tests -type f -name '*.sh' | sort)
 SHELL_TMPL_FILES := $(shell find home -type f -name '*.sh.tmpl' | sort)
 LUA_FILES := $(sort $(shell find home/dot_config/nvim -type f -name '*.lua'))
 META_FILES := $(sort $(wildcard meta/*.py))
@@ -32,7 +32,7 @@ META_LUA_FILES := $(sort $(shell find meta -type f -name '*.lua'))
 META_MYPY := uv run --with mypy --with numpy --with pillow --with types-Pillow mypy
 PROBE_FILES := meta/probe.lua meta/probe_pills.lua meta/probe_backdrop.lua
 
-.PHONY: help format lint format-md lint-md palette light dark check check-mpris check-sw check-config check-shell check-nvim check-probe check-calibre check-wlsunset check-prettier-math check-launcher check-meta check-fonts shots site social
+.PHONY: help format lint format-md lint-md palette light dark check check-mpris check-sw check-config check-shell check-wm check-nvim check-probe check-calibre check-wlsunset check-prettier-math check-launcher check-meta check-fonts shots site social
 
 .DEFAULT_GOAL := help
 
@@ -54,6 +54,7 @@ help:
 	@echo "  check-fonts       - Check that the docs site uses the shared theme fonts"
 	@echo "  shots             - Rebuild the automatic screenshot captures"
 	@echo "  check-shell       - Shellcheck + shfmt over the repository shell scripts"
+	@echo "  check-wm          - Exercise the shared window manager helpers on both backends"
 	@echo "  check-nvim        - Stylua over the Neovim Lua sources"
 	@echo "  check-probe       - Assert the deployed Neovim highlights against the palette"
 	@echo "  check-config      - Validate the applied configs with each program's checker"
@@ -89,7 +90,7 @@ define check_python
 endef
 
 # check-shell renders the templates, which needs the generated palette data.
-check: palette check-mpris check-sw check-calibre check-wlsunset check-prettier-math check-meta check-shell check-nvim check-launcher check-fonts
+check: palette check-mpris check-sw check-calibre check-wlsunset check-prettier-math check-meta check-shell check-wm check-nvim check-launcher check-fonts
 	@echo "check passed"
 
 check-mpris:
@@ -103,6 +104,7 @@ check-calibre:
 
 check-wlsunset:
 	$(call check_python,$(WLSUNSET_FILES),home/dot_local/bin/executable_wlsunset-location,home/dot_local/bin/tests/test_wlsunset_location.py)
+
 
 check-prettier-math:
 	uv run python3 -u tests/prettier-math/run.py
@@ -156,6 +158,9 @@ check-shell:
 
 check-nvim:
 	$(STYLUA) --check $(LUA_FILES)
+
+check-wm:
+	sh tests/wm/run.sh
 
 check-probe:
 	nvim --headless -c "luafile meta/probe.lua"
