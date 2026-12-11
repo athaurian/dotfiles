@@ -1,6 +1,6 @@
-__pycache__/
-.mypy_cache/
-.ruff_cache/
+**/__pycache__/
+**/.mypy_cache/
+**/.ruff_cache/
 
 # Syncthing conflict copies must never be applied to $HOME.
 **/*.sync-conflict-*
@@ -33,6 +33,9 @@ __pycache__/
 .config/systemd/user/calibre-sync.timer
 .config/systemd/user/calibre-sync-netmon.service
 .config/systemd/user/wlsunset.service
+.local/bin/refresh-recovery
+.local/bin/backup-home
+.local/bin/backup-home-failure
 {{ else }}
 .config/i3
 .config/rofi
@@ -42,4 +45,7 @@ __pycache__/
 .config/systemd/user/i3-session.target
 .config/systemd/user/i3-session.target.wants
 .config/systemd/user/redshift.service
+.local/bin/calibre-books-export
+.local/bin/backup-optiplex
+.local/bin/backup-optiplex-failure
 {{ end }}

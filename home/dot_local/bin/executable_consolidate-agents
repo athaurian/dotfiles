@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Consolidate AGENTS.md and related documentation into one Markdown file."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sys
+from pathlib import Path, PurePosixPath
+
+HOME = Path.home()
+
+SCAN_ROOTS = ("Documents", "Projects", ".config/opencode")
+
+EXPLICIT_FILES = (
+    "PROJECTS.md",
+    "BACKUP.md",
+    "Projects/github/athaurian/code-style.md",
+    "Documents/recovery/README.md",
+    ".config/opencode/skills/documentation-style/SKILL.md",
+)
+
+PRUNE_COMPONENTS = {
+    ".git",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".cache",
+    "build",
+    "dist",
+    "site",
+    ".astro",
+    "refs",
+    "archive",
+    "recovery",
+    ".browser-profile",
+    "data",
+    "cache",
+    "intermediate",
+    "third_party",
+    "vendored",
+    "lazy",
+}
+
+
+def walk_agents(root: Path) -> list[Path]:
+    """Return every AGENTS.md below root, skipping vendored and regenerable trees."""
+    found: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(
+            name
+            for name in dirnames
+            if name not in PRUNE_COMPONENTS and not name.startswith(".")
+        )
+        if "AGENTS.md" in filenames:
+            found.append(Path(dirpath) / "AGENTS.md")
+    return found
+
+
+def collect() -> list[Path]:
+    paths: list[Path] = []
+
+    home_agents = HOME / "AGENTS.md"
+    if home_agents.is_file():
+        paths.append(home_agents)
+
+    for name in SCAN_ROOTS:
+        root = HOME / name
+        if root.is_dir():
+            paths.extend(walk_agents(root))
+
+    for name in EXPLICIT_FILES:
+        path = HOME / name
+        if path.is_file():
+            paths.append(path)
+        else:
+            print(f"warning: missing {path}", file=sys.stderr)
+
+    relative = sorted({path.relative_to(HOME).as_posix() for path in paths})
+    return [HOME / name for name in relative]
+
+
+def build_tree(relative_paths: list[str]) -> dict[str, dict]:
+    tree: dict[str, dict] = {}
+    for relative in relative_paths:
+        node = tree
+        for part in PurePosixPath(relative).parts:
+            node = node.setdefault(part, {})
+    return tree
+
+
+def render_children(tree: dict[str, dict], prefix: str = "") -> list[str]:
+    lines: list[str] = []
+    entries = sorted(tree.items(), key=lambda item: (not item[1], item[0].lower()))
+    for index, (name, child) in enumerate(entries):
+        last = index == len(entries) - 1
+        lines.append(prefix + ("└── " if last else "├── ") + name)
+        if child:
+            lines.extend(render_children(child, prefix + ("    " if last else "│   ")))
+    return lines
+
+
+def fence_for(text: str) -> str:
+    """Return a backtick fence longer than any run in text, with a minimum of four."""
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    return "`" * max(4, longest + 1)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Consolidate AGENTS.md and related documentation into one Markdown file."
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        default="/tmp/opencode/agents-consolidated.md",
+        help="output path (default: /tmp/opencode/agents-consolidated.md)",
+    )
+    args = parser.parse_args()
+
+    files = collect()
+    if not files:
+        sys.exit("no documentation files found")
+
+    relative_paths = [path.relative_to(HOME).as_posix() for path in files]
+    tree_text = "\n".join(["~", *render_children(build_tree(relative_paths))])
+
+    parts = [
+        "# Consolidated AGENTS.md and related documentation",
+        (
+            "Each file below is reproduced in a fenced block. Fences use at least "
+            "four backticks so triple-backtick content stays intact."
+        ),
+        "## Directory tree",
+        "````text\n" + tree_text + "\n````",
+    ]
+
+    for path, relative in zip(files, relative_paths, strict=True):
+        body = path.read_text(encoding="utf-8").rstrip("\n")
+        fence = fence_for(body)
+        parts.append(f"## ~/{relative}")
+        parts.append(f"{fence}markdown\n{body}\n{fence}")
+
+    output = "\n\n".join(parts) + "\n"
+    output_path = Path(args.output).expanduser()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(output, encoding="utf-8")
+    print(f"wrote {len(files)} files to {output_path}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

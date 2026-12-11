@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# {{ if eq .chezmoi.hostname "optiplex" }}Nightly restic backup of the SillyTavern vault and OpenCode configuration on optiplex.{{ else }}Encrypted restic snapshot of the home workspace to Google Drive.{{ end }}
+set -euo pipefail
+
+export RESTIC_REPOSITORY="rclone:gdrive:{{ if eq .chezmoi.hostname "optiplex" }}Backup-optiplex{{ else }}Backup{{ end }}"
+export RESTIC_PASSWORD_FILE="$HOME/.config/restic/password"
+export RESTIC_CACHE_DIR="$HOME/.cache/restic"
+
+{{ if eq .chezmoi.hostname "optiplex" -}}
+restic_bin="$(command -v restic || true)"
+[ -n "$restic_bin" ] || restic_bin="/usr/bin/restic"
+{{ else -}}
+restic_bin="$HOME/.local/bin/restic"
+[ -x "$restic_bin" ] || restic_bin="$(command -v restic)"
+{{ end }}
+host="$(uname -n)"
+state="$HOME/.local/state/backup-{{ if eq .chezmoi.hostname "optiplex" }}optiplex{{ else }}home{{ end }}.status"
+mkdir -p "$(dirname "$state")"
+trap 'printf "failed %s\n" "$(date -Iseconds)" > "$state"' ERR
+
+lock="$HOME/.local/state/restic-backup{{ if eq .chezmoi.hostname "optiplex" }}-optiplex{{ end }}.lock"
+mkdir -p "$(dirname "$lock")"
+exec 9>"$lock"
+flock -n 9 || { echo "backup already running; skipping"; exit 0; }
+printf 'running %s\n' "$(date -Iseconds)" > "$state"
+
+{{ if eq .chezmoi.hostname "optiplex" -}}
+targets=(
+  "$HOME/Docker/sillytavern_enc"
+  "$HOME/.config/opencode"
+  "$HOME/.local/share/excalidraw-mcp"
+  "/data/documents_enc"
+  "/data/media/calibre"
+  "/data/media/calibre-originals"
+  "$HOME/.local/state/bookctl"
+  "$HOME/.config/systemd/user/calibre-server.service"
+  "$HOME/.config/systemd/user/opencode-service.service"
+  "$HOME/.local/bin/backup"
+  "$HOME/.local/bin/backup-failure"
+  "$HOME/AGENTS.md"
+  "$HOME/BACKUP.md"
+  "$HOME/PROJECTS.md"
+)
+{{ else -}}
+targets=()
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  path="$HOME/$rel"
+  [ -e "$path" ] && targets+=("$path")
+done < "$HOME/.config/restic/targets"
+
+if [ "${#targets[@]}" -eq 0 ]; then
+  echo "no backup targets exist" >&2
+  exit 1
+fi
+{{ end }}
+opts=(--option 'rclone.args=serve restic --stdio --drive-use-trash=false')
+
+# An interrupted run can leave a stale lock that blocks prune's exclusive
+# lock. Restic only removes locks whose owning process is no longer running.
+"$restic_bin" "${opts[@]}" unlock
+
+"$restic_bin" "${opts[@]}" backup "${targets[@]}" \
+{{ if ne .chezmoi.hostname "optiplex" }}  --exclude-file="$HOME/.config/restic/excludes" \
+{{ end }}  --tag daily \
+  --host "$host" \
+  --verbose
+
+"$restic_bin" "${opts[@]}" forget \
+  --host "$host" \
+  --keep-daily 7 --keep-weekly 4 --keep-monthly 3 \
+  --prune
+
+printf 'ok %s\n' "$(date -Iseconds)" > "$state"
+{{ if ne .chezmoi.hostname "optiplex" }}
+if ! "$HOME/.local/bin/refresh-recovery"; then
+  echo "warning: recovery bundle refresh failed" >&2
+fi
+{{ end -}}

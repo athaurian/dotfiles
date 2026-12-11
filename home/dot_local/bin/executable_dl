@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+# Ensure exactly one argument is passed
+if [ "$#" -ne 1 ]; then
+	echo "Error: Please provide exactly one URL."
+	echo "Usage: $0 \"<URL>\""
+	exit 1
+fi
+
+URL="$1"
+
+yt-dlp \
+	-f "bv*+ba/b" \
+	--merge-output-format mp4 \
+	--embed-thumbnail \
+	--embed-subs \
+	--sub-langs "en.*,en" \
+	--convert-subs srt \
+	--embed-metadata \
+	--no-embed-info-json \
+	-o "%(title)s [%(id)s].%(ext)s" \
+	"$URL"

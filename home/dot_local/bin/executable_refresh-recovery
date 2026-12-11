@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Rebuild the break-glass bundle and upload it to gdrive:Recovery.
+set -euo pipefail
+
+R="$HOME/Documents/recovery"
+mkdir -p "$R"/{gocryptfs,systemd,restic,dotfiles,agents}
+find "$R/agents" -type f -delete
+
+cp "$HOME/PROJECTS.md" "$HOME/AGENTS.md" "$HOME/BACKUP.md" "$R/" 2>/dev/null || true
+cp "$HOME/.config/opencode/AGENTS.md" "$R/opencode-AGENTS.md" 2>/dev/null || true
+
+find "$HOME/Projects" -name AGENTS.md -not -path "*/.git/*" -print0 2>/dev/null |
+	while IFS= read -r -d '' f; do
+		rel="${f#"$HOME/Projects/"}"
+		name="$(echo "$rel" | tr '/' '_')"
+		cp "$f" "$R/agents/$name" 2>/dev/null || true
+	done
+
+pacman -Qqe >"$R/packages.txt" 2>/dev/null || true
+{
+	uname -a
+	echo
+	findmnt -no TARGET,SOURCE,FSTYPE / /home 2>/dev/null || true
+} >"$R/host.txt"
+"$HOME/.local/bin/restic" version >"$R/restic-version.txt" 2>&1 || true
+rclone version >"$R/rclone-version.txt" 2>&1 || true
+
+{
+	echo "# SSH public keys / fingerprints"
+	shopt -s nullglob
+	for k in "$HOME"/.ssh/*.pub; do ssh-keygen -lf "$k" || true; done
+	echo
+	echo "# GPG public keys"
+	gpg --list-keys --keyid-format long 2>/dev/null || true
+} >"$R/keys.txt"
+
+for d in "$HOME/Documents/private_enc" "$HOME/Documents/sillytavern_enc" "$HOME/Docker/sillytavern_enc"; do
+	if [ -f "$d/gocryptfs.conf" ]; then
+		target="$R/gocryptfs/$(echo "$d" | tr '/' '_').conf"
+		rm -f "$target"
+		cp "$d/gocryptfs.conf" "$target"
+		chmod 600 "$target"
+	fi
+done
+
+cp "$HOME/Documents/university-sync.sh" "$R/" 2>/dev/null || true
+cp "$HOME/.config/restic/excludes" "$HOME/.config/restic/targets" "$R/restic/" 2>/dev/null || true
+cp "$HOME/.config/systemd/user/backup-home.service" \
+	"$HOME/.config/systemd/user/backup-home.timer" \
+	"$HOME/.config/systemd/user/backup-home-failure.service" "$R/systemd/" 2>/dev/null || true
+cp "$HOME/Projects/.stignore" "$R/dotfiles/Projects.stignore" 2>/dev/null || true
+
+rclone sync "$R" gdrive:Recovery

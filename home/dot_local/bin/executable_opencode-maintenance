@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Prune old OpenCode sessions and rotate the OpenCode log."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+DEFAULT_DAYS = 30
+LIST_LIMIT = 1000
+LOGROTATE = "/usr/sbin/logrotate"
+
+
+def api(method: str, path: str) -> tuple[bool, str]:
+    result = subprocess.run(
+        ["opencode", "api", method, path],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode == 0, result.stdout
+
+
+def list_sessions() -> list[dict]:
+    ok, output = api("get", f"/api/session?limit={LIST_LIMIT}&order=asc")
+    if not ok:
+        raise RuntimeError("could not list sessions")
+    return json.loads(output).get("data", [])
+
+
+def candidates(sessions: list[dict], days: int) -> list[dict]:
+    cutoff = (time.time() - days * 86400) * 1000
+    current = os.environ.get("OPENCODE_SESSION_ID")
+    old = []
+    for session in sessions:
+        if session.get("id") == current:
+            continue
+        timing = session.get("time") or {}
+        if timing.get("updated", 0) >= cutoff:
+            continue
+        if timing.get("busy") and not timing.get("idle"):
+            continue
+        old.append(session)
+    return old
+
+
+def rotate_log() -> None:
+    config = Path.home() / ".config/logrotate/opencode.conf"
+    state = Path.home() / ".local/state/logrotate-opencode.status"
+    state.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([LOGROTATE, "-s", str(state), str(config)], check=False)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--days", type=int, default=DEFAULT_DAYS)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+
+    sessions = list_sessions()
+    old = candidates(sessions, args.days)
+    print(f"{len(old)} of {len(sessions)} sessions older than {args.days} days")
+    for session in old[:20]:
+        print(session.get("id"), (session.get("title") or "")[:60])
+    if args.dry_run:
+        return 0
+
+    deleted = 0
+    failed = 0
+    for session in old:
+        ok, _ = api("delete", f"/api/session/{session['id']}")
+        if ok:
+            deleted += 1
+        else:
+            failed += 1
+    print(f"deleted {deleted}, failed {failed}")
+    rotate_log()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

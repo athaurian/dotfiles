@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Report a failed {{ if eq .chezmoi.hostname "optiplex" }}optiplex vault{{ else }}nightly{{ end }} backup without hiding the failure.
+set -u
+
+state="$HOME/.local/state/backup-{{ if eq .chezmoi.hostname "optiplex" }}optiplex{{ else }}home{{ end }}.status"
+mkdir -p "$(dirname "$state")"
+printf 'failed %s\n' "$(date -Iseconds)" > "$state"
+
+if command -v notify-send >/dev/null 2>&1; then
+  notify-send -u critical "{{ if eq .chezmoi.hostname "optiplex" }}optiplex backup failed{{ else }}Backup failed{{ end }}" \
+    "restic backup-{{ if eq .chezmoi.hostname "optiplex" }}optiplex{{ else }}home{{ end }} failed. See: journalctl --user -u backup-{{ if eq .chezmoi.hostname "optiplex" }}optiplex{{ else }}home{{ end }}.service" \
+    || true
+fi
