@@ -3,7 +3,7 @@ set -eu
 
 # packages.json: {{ include "../data/packages.json" | sha256sum }}
 
-DATA_DIR="$HOME/.local/share/chezmoi/data"
+DATA_DIR="{{ .chezmoi.sourceDir }}/../data"
 
 if ! command -v pacman >/dev/null 2>&1; then
 	echo "install_packages: pacman not found, skipping"

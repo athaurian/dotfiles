@@ -28,7 +28,7 @@ if [ "$found" = 0 ]; then
 	exit 0
 fi
 
-SRC="$HOME/.local/share/chezmoi/data/charge-threshold"
+SRC="{{ .chezmoi.sourceDir }}/../data/charge-threshold"
 
 sudo install -Dm755 "$SRC/charge-threshold" /usr/local/lib/charge-threshold
 sudo install -Dm644 "$SRC/99-charge-threshold.rules" /etc/udev/rules.d/99-charge-threshold.rules
