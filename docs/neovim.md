@@ -23,6 +23,10 @@ overrides to five areas, each in its own file under `lua/plugins/`:
 - session persistence
 - the Snacks configuration
 
+`lazyvim.json` stores the enabled extras, and chezmoi deploys it. LazyVim's news
+feature writes read hashes into that same file, so I disable it to keep the file
+declarative.
+
 ## Live palette synchronization
 
 <figure class="screenshot no-radius">

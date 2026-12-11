@@ -16,7 +16,9 @@ vim.opt.rtp:prepend(lazy_path)
 
 require("lazy").setup({
   spec = {
-    { "LazyVim/LazyVim", import = "lazyvim.plugins" },
+    -- chezmoi deploys lazyvim.json. The news feature writes its read hashes
+    -- back into that file, which shows up as permanent drift.
+    { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { news = { lazyvim = false } } },
     { import = "plugins" },
   },
   defaults = {
