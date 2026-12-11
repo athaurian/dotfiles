@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import json
 import os
@@ -37,8 +38,6 @@ UNMANAGED_DIRS = (
 # Symlinks, caches, and ELF binaries are filtered before this list applies.
 PERSONAL_TOOLS = frozenset(
     {
-        "backup-optiplex",
-        "backup-optiplex-failure",
         "check-docs",
         "opencode-go-info",
         "projects-inventory",
@@ -46,6 +45,11 @@ PERSONAL_TOOLS = frozenset(
 )
 
 CACHE_PARTS = frozenset({"__pycache__", ".mypy_cache", ".ruff_cache"})
+
+PROJECTS_ROOT = HOME / "Projects"
+PROJECTS_PRUNE_PARTS = CACHE_PARTS | frozenset(
+    {"node_modules", ".venv", "vendor", "site", "dist", ".stversions"}
+)
 
 KIND_ORDER = (
     "conflict",
@@ -78,6 +82,7 @@ KIND_TAGS = {
 }
 
 ICON = "󰈙"
+PROMPT_ICON = "\U000f0349"
 
 
 @dataclass(frozen=True)
@@ -165,6 +170,20 @@ def sync_conflict_items(source: Path) -> list[Item]:
     ]
 
 
+def project_conflict_items(root: Path | None = None) -> list[Item]:
+    """Find Syncthing conflicts under Projects, including conflicted git refs."""
+    base = (PROJECTS_ROOT if root is None else root).resolve()
+    if not base.is_dir():
+        return []
+    items = []
+    for directory, dirnames, filenames in os.walk(base):
+        dirnames[:] = [name for name in dirnames if name not in PROJECTS_PRUNE_PARTS]
+        for name in filenames:
+            if fnmatch.fnmatch(name, "*.sync-conflict-*"):
+                items.append(Item("sync-conflict", str(Path(directory) / name)))
+    return items
+
+
 def collect() -> list[Item]:
     items = parse_status(run(["chezmoi", "status", "--exclude", "scripts"]))
     for directory in UNMANAGED_DIRS:
@@ -175,6 +194,7 @@ def collect() -> list[Item]:
     source = run(["chezmoi", "source-path"]).strip()
     if source:
         items.extend(sync_conflict_items(Path(source)))
+    items.extend(project_conflict_items())
     return sorted(items, key=lambda item: (KIND_ORDER.index(item.kind), item.path))
 
 
@@ -403,7 +423,7 @@ def choose(options: Sequence[str], prompt: str) -> str | None:
             str(min(len(options), 12)),
         ]
     elif shutil.which("rofi"):
-        command = ["rofi", "-dmenu", "-p", prompt]
+        command = ["rofi", "-dmenu", "-no-show-icons", "-p", prompt]
     else:
         return None
     result = subprocess.run(
@@ -497,11 +517,11 @@ def cmd_review(_args: argparse.Namespace) -> int:
             print("chezmoi-drift: no drift")
             return 0
         labels = {item_label(item): item for item in items}
-        choice = choose([*labels, "Quit"], "chezmoi drift")
+        choice = choose([*labels, "Quit"], PROMPT_ICON)
         if choice is None or choice == "Quit":
             return 0
         item = labels[choice]
-        action = choose(actions_for(item), display_path(item.path))
+        action = choose(actions_for(item), f"{PROMPT_ICON} {Path(item.path).name}")
         if action is None or action == "Back":
             continue
         run_action(item, action)
