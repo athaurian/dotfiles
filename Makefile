@@ -6,17 +6,6 @@ SHFMT := uv run --with shfmt-py shfmt
 STYLUA := stylua
 
 MD_FILES := $(wildcard meta/*.md) $(shell find docs -type f -name '*.md' | sort) $(wildcard AGENTS.md) README.md
-MPRIS_FILES := home/dot_local/bin/executable_mpris \
-	home/dot_local/bin/tests/fake_playerctl.py \
-	home/dot_local/bin/tests/test_mpris.py
-SW_FILES := home/dot_local/bin/executable_sw \
-	home/dot_local/bin/tests/test_sw.py
-CALIBRE_FILES := home/dot_local/bin/executable_calibre-drive-sync \
-	home/dot_local/bin/tests/test_calibre_drive_sync.py
-WLSUNSET_FILES := home/dot_local/bin/executable_wlsunset-location \
-	home/dot_local/bin/tests/test_wlsunset_location.py
-DRIFT_FILES := home/dot_local/bin/executable_chezmoi-drift \
-	home/dot_local/bin/tests/test_chezmoi_drift.py
 LAUNCHER_WAYLAND_SRC := home/.local/share/launcher-dim/launcher_dim_wayland.c
 LAUNCHER_X11_SRC := home/.local/share/launcher-dim/launcher_dim_x11.c
 LAUNCHER_XML := home/.local/share/launcher-dim/wlr-layer-shell-unstable-v1.xml
@@ -25,8 +14,10 @@ WAYLAND_LIBS = $(shell pkg-config --libs wayland-client)
 WAYLAND_PROTOCOLS = $(shell pkg-config --variable=pkgdatadir wayland-protocols)
 X11_CFLAGS = $(shell pkg-config --cflags x11 xext)
 X11_LIBS = $(shell pkg-config --libs x11 xext)
-SHELL_FILES := $(shell find home meta .github tests -type f -name '*.sh' | sort)
+SHELL_FILES := $(shell git ls-files -z --cached --others --exclude-standard -- home data meta tests .github | xargs -0 -r grep -lE '^#!.*[ /](ba|da|k|z)?sh([[:space:]]|$$)' 2>/dev/null | grep -v -e '\.tmpl$$' -e '^home/dot_config/lutgen/' | sort)
 SHELL_TMPL_FILES := $(shell find home -type f -name '*.sh.tmpl' | sort)
+PY_FILES := $(shell { git ls-files --cached --others --exclude-standard -- 'home/*.py' 'tests/*.py'; git ls-files -z --cached --others --exclude-standard -- home | xargs -0 -r grep -lE '^#!.*python' 2>/dev/null; } | sort -u)
+PALETTE_GENERATED := home/dot_config/lutgen
 LUA_FILES := $(sort $(shell find home/dot_config/nvim -type f -name '*.lua'))
 META_FILES := $(sort $(wildcard meta/*.py))
 META_SHOTS_FILES := $(sort $(wildcard meta/shots/*.py))
@@ -34,7 +25,7 @@ META_LUA_FILES := $(sort $(shell find meta -type f -name '*.lua'))
 META_MYPY := uv run --with mypy --with numpy --with pillow --with types-Pillow mypy
 PROBE_FILES := meta/probe.lua meta/probe_pills.lua meta/probe_backdrop.lua
 
-.PHONY: help format lint format-md lint-md palette light dark check check-mpris check-sw check-config check-shell check-wm check-nvim check-probe check-calibre check-wlsunset check-drift check-prettier-math check-launcher check-meta check-fonts shots site social
+.PHONY: help format lint format-md lint-md palette check-palette light dark check check-python check-mpris check-sw check-config check-shell check-wm check-nvim check-probe check-calibre check-wlsunset check-drift check-prettier-math check-launcher check-meta check-fonts shots site social
 
 .DEFAULT_GOAL := help
 
@@ -46,6 +37,8 @@ help:
 	@echo "  light             - Switch to light: record mode, regenerate, apply"
 	@echo "  dark              - Switch to dark: record mode, regenerate, apply"
 	@echo "  check             - Run every headless check target"
+	@echo "  check-palette     - Regenerate the palette and fail on generated-file drift"
+	@echo "  check-python      - Ruff + mypy over every Python file under home/ and tests/"
 	@echo "  check-mpris       - Ruff + mypy + tests for the shared MPRIS poller"
 	@echo "  check-sw          - Ruff + mypy + tests for the sw wallpaper utility"
 	@echo "  check-calibre     - Ruff + mypy + tests for the calibre sync scripts"
@@ -80,36 +73,40 @@ MODE :=
 palette:
 	uv run python3 -u meta/palette.py $(MODE:%=MODE=%)
 
+# Regenerate the palette and fail if a tracked generated file changed. The
+# chezmoi data file is untracked, so git diff covers the LUTs only.
+check-palette:
+	uv run python3 -u meta/palette.py $(MODE:%=MODE=%)
+	git diff --exit-code -- $(PALETTE_GENERATED)
+
 light dark:
 	printf '%s\n' '$@' > $(HOME)/.local/state/palette-mode
 	uv run python3 -u meta/palette.py MODE=$@
 	chezmoi apply --force
 
-define check_python
-	$(RUFF) check $(1)
-	$(RUFF) format --check $(1)
-	$(MYPY) $(2)
-	uv run python3 -u $(3)
-endef
-
-# check-shell renders the templates, which needs the generated palette data.
-check: palette check-mpris check-sw check-calibre check-wlsunset check-drift check-prettier-math check-meta check-shell check-wm check-nvim check-launcher check-fonts
+# check-shell renders the templates with the palette data that check-palette generates.
+check: check-palette check-mpris check-sw check-calibre check-wlsunset check-drift check-prettier-math check-meta check-shell check-wm check-nvim check-launcher check-fonts
 	@echo "check passed"
 
-check-mpris:
-	$(call check_python,$(MPRIS_FILES),home/dot_local/bin/executable_mpris,home/dot_local/bin/tests/test_mpris.py)
+check-python:
+	$(RUFF) check $(PY_FILES)
+	$(RUFF) format --check $(PY_FILES)
+	$(MYPY) --scripts-are-modules $(PY_FILES)
 
-check-sw:
-	$(call check_python,$(SW_FILES),home/dot_local/bin/executable_sw,home/dot_local/bin/tests/test_sw.py)
+check-mpris: check-python
+	uv run python3 -u home/dot_local/bin/tests/test_mpris.py
 
-check-calibre:
-	$(call check_python,$(CALIBRE_FILES),home/dot_local/bin/executable_calibre-drive-sync,home/dot_local/bin/tests/test_calibre_drive_sync.py)
+check-sw: check-python
+	uv run python3 -u home/dot_local/bin/tests/test_sw.py
 
-check-wlsunset:
-	$(call check_python,$(WLSUNSET_FILES),home/dot_local/bin/executable_wlsunset-location,home/dot_local/bin/tests/test_wlsunset_location.py)
+check-calibre: check-python
+	uv run python3 -u home/dot_local/bin/tests/test_calibre_drive_sync.py
 
-check-drift:
-	$(call check_python,$(DRIFT_FILES),home/dot_local/bin/executable_chezmoi-drift,home/dot_local/bin/tests/test_chezmoi_drift.py)
+check-wlsunset: check-python
+	uv run python3 -u home/dot_local/bin/tests/test_wlsunset_location.py
+
+check-drift: check-python
+	uv run python3 -u home/dot_local/bin/tests/test_chezmoi_drift.py
 
 check-prettier-math:
 	uv run python3 -u tests/prettier-math/run.py

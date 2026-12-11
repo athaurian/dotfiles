@@ -84,20 +84,22 @@ has one ordering constraint. Checks that render `chezmoi` templates read the
 derived palette files, so regeneration must run first. Checks that require
 machine state unavailable in CI stay local.
 
-| Target                     | Scope                                                                         | In aggregate | CI workflow  |
-| :------------------------- | :---------------------------------------------------------------------------- | :----------- | :----------- |
-| `make check`               | Runs the targets marked Yes below, beginning with `make palette`              | All          | Not used     |
-| `make check-mpris`         | Ruff, mypy, and unit tests for the shared MPRIS poller                        | Yes          | `checks`     |
-| `make check-sw`            | Ruff, mypy, and unit tests for the `sw` wallpaper utility                     | Yes          | `checks`     |
-| `make check-calibre`       | Ruff, mypy, and unit tests for the Calibre sync scripts                       | Yes          | `checks`     |
-| `make check-wlsunset`      | Ruff, mypy, and unit tests for `wlsunset-location`                            | Yes          | `checks`     |
-| `make check-drift`         | Ruff, mypy, and unit tests for `chezmoi-drift`                                | Yes          | `checks`     |
-| `make check-prettier-math` | Regression corpus for the `prettier-math` wrapper                             | Yes          | `checks`     |
-| `make check-meta`          | Ruff, StyLua, and mypy for the repository tooling in `meta/`                  | Yes          | `checks`     |
-| `make check-shell`         | ShellCheck and shfmt over repository shell scripts, rendering templates first | Yes          | `checks`     |
-| `make check-wm`            | Sandboxed checks of the shared window manager helpers on both backends        | Yes          | `checks`     |
-| `make check-nvim`          | StyLua over the Neovim Lua sources                                            | Yes          | `checks`     |
-| `make check-launcher`      | Compiles the `launcher_dim` helper for Wayland and X11                        | Yes          | `checks`     |
-| `make check-fonts`         | Asserts that the documentation site loads fonts from the shared theme         | Yes          | `build-site` |
-| `make check-config`        | Runs each installed program's configuration validator against applied files   | No           | Local only   |
-| `make check-probe`         | Compares the deployed Neovim highlights against the palette                   | No           | Local only   |
+| Target                     | Scope                                                                           | In aggregate | CI workflow  |
+| :------------------------- | :------------------------------------------------------------------------------ | :----------- | :----------- |
+| `make check`               | Runs the targets marked Yes below, beginning with `make check-palette`          | All          | Not used     |
+| `make check-palette`       | Regenerates the palette and fails when a generated LUT changes                  | Yes          | Not used     |
+| `make check-python`        | Ruff, mypy, and format checks over every Python file under `home/` and `tests/` | Yes          | `checks`     |
+| `make check-mpris`         | Ruff, mypy, and unit tests for the shared MPRIS poller                          | Yes          | `checks`     |
+| `make check-sw`            | Ruff, mypy, and unit tests for the `sw` wallpaper utility                       | Yes          | `checks`     |
+| `make check-calibre`       | Ruff, mypy, and unit tests for the Calibre sync scripts                         | Yes          | `checks`     |
+| `make check-wlsunset`      | Ruff, mypy, and unit tests for `wlsunset-location`                              | Yes          | `checks`     |
+| `make check-drift`         | Ruff, mypy, and unit tests for `chezmoi-drift`                                  | Yes          | `checks`     |
+| `make check-prettier-math` | Regression corpus for the `prettier-math` wrapper                               | Yes          | `checks`     |
+| `make check-meta`          | Ruff, StyLua, and mypy for the repository tooling in `meta/`                    | Yes          | `checks`     |
+| `make check-shell`         | ShellCheck and shfmt over repository shell scripts, rendering templates first   | Yes          | `checks`     |
+| `make check-wm`            | Sandboxed checks of the shared window manager helpers on both backends          | Yes          | `checks`     |
+| `make check-nvim`          | StyLua over the Neovim Lua sources                                              | Yes          | `checks`     |
+| `make check-launcher`      | Compiles the `launcher_dim` helper for Wayland and X11                          | Yes          | `checks`     |
+| `make check-fonts`         | Asserts that the documentation site loads fonts from the shared theme           | Yes          | `build-site` |
+| `make check-config`        | Runs each installed program's configuration validator against applied files     | No           | Local only   |
+| `make check-probe`         | Compares the deployed Neovim highlights against the palette                     | No           | Local only   |
