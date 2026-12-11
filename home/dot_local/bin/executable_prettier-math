@@ -229,7 +229,9 @@ def main() -> int:
     for path in args.files:
         try:
             ok = (
-                process(path, command, args.config, args.check, prefix, args.ignore_path)
+                process(
+                    path, command, args.config, args.check, prefix, args.ignore_path
+                )
                 and ok
             )
         except (OSError, subprocess.CalledProcessError) as exc:

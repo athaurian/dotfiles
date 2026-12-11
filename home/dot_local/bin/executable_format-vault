@@ -6,13 +6,13 @@ cd "$vault"
 
 mode="--write"
 if [ "${1:-}" = "--check" ]; then
-  mode="--check"
+	mode="--check"
 fi
 
 mapfile -t notes < <(
-  find . -type f -name '*.md' \
-    -not -path './.obsidian/*' -not -path './.trash/*' -not -path './.stfolder/*' \
-    -not -path './.stversions/*' -not -path './.venv/*'
+	find . -type f -name '*.md' \
+		-not -path './.obsidian/*' -not -path './.trash/*' -not -path './.stfolder/*' \
+		-not -path './.stversions/*' -not -path './.venv/*'
 )
 
 "$HOME/.local/bin/prettier-math" "$mode" --config "$vault/.prettierrc" "${notes[@]}"
