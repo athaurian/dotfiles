@@ -38,14 +38,14 @@ pick_menu() {
 	pick_choice=""
 	if [ "$pick_tool" = fuzzel ]; then
 		if [ -n "$pick_timeout" ]; then
-			pick_choice="$(printf '%s\n' "$@" | pick_launch timeout "$pick_timeout" fuzzel --dmenu --anchor=center --prompt "$pick_prompt" --placeholder "$pick_placeholder" --lines "$pick_count")" || return 1
+			pick_choice="$(printf '%s\n' "$@" | pick_launch timeout "$pick_timeout" fuzzel --dmenu --anchor=center --prompt "$pick_prompt " --placeholder "$pick_placeholder" --lines "$pick_count")" || return 1
 		else
-			pick_choice="$(printf '%s\n' "$@" | pick_launch fuzzel --dmenu --anchor=center --prompt "$pick_prompt" --placeholder "$pick_placeholder" --lines "$pick_count")" || return 1
+			pick_choice="$(printf '%s\n' "$@" | pick_launch fuzzel --dmenu --anchor=center --prompt "$pick_prompt " --placeholder "$pick_placeholder" --lines "$pick_count")" || return 1
 		fi
 	elif [ -n "$pick_timeout" ]; then
-		pick_choice="$(printf '%s\n' "$@" | pick_launch timeout "$pick_timeout" rofi -dmenu -p "$pick_prompt" -l "$pick_count" -theme-str "element-icon { size: 0px; }" -theme-str "entry { placeholder: \"$pick_placeholder\"; }")" || return 1
+		pick_choice="$(printf '%s\n' "$@" | pick_launch timeout "$pick_timeout" rofi -dmenu -p "$pick_prompt" -l "$pick_count" -no-show-icons -theme-str "entry { placeholder: \"$pick_placeholder\"; }")" || return 1
 	else
-		pick_choice="$(printf '%s\n' "$@" | pick_launch rofi -dmenu -p "$pick_prompt" -l "$pick_count" -theme-str "element-icon { size: 0px; }" -theme-str "entry { placeholder: \"$pick_placeholder\"; }")" || return 1
+		pick_choice="$(printf '%s\n' "$@" | pick_launch rofi -dmenu -p "$pick_prompt" -l "$pick_count" -no-show-icons -theme-str "entry { placeholder: \"$pick_placeholder\"; }")" || return 1
 	fi
 	if [ -z "$pick_choice" ]; then
 		return 1

@@ -28,3 +28,9 @@ dark = "Papirus-Dark"
 [idle]
 screensaver = "20 10"
 dpms = "90 90 90"
+
+# Picker prompts. Launcher configs and scripts read the same glyph so the
+# search icon never drifts between rofi, fuzzel, and the drift tool.
+
+[ui]
+search_icon = "󰍉"

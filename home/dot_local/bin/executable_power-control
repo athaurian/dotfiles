@@ -38,7 +38,7 @@ if command -v pgrep >/dev/null 2>&1 && pgrep -af 'fuzzel|rofi' 2>/dev/null | gre
 	fi
 fi
 
-prompt="confirm $action? "
+prompt="confirm $action?"
 
 echo "$action" >"$state_file"
 

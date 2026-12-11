@@ -14,7 +14,7 @@ fi
 
 choice=""
 if pick_available; then
-	choice="$(pick_menu --timeout 3 "restore previous session? " "Enter=restore, Esc=start fresh" restore "start fresh")" || choice=""
+	choice="$(pick_menu --timeout 3 "restore previous session?" "Enter=restore, Esc=start fresh" restore "start fresh")" || choice=""
 else
 	notify-send -a session-restore -u critical "Picker not found" "starting fresh" 2>/dev/null || true
 fi
