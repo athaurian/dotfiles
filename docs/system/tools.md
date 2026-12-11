@@ -101,24 +101,24 @@ review path.
 The classification depends on what `chezmoi apply` would do and what it would
 risk.
 
-| Kind                          | Meaning                                                    | Apply effect        |
-| :---------------------------- | :--------------------------------------------------------- | :------------------ |
-| Pending update                | Source changed since the last apply                        | Safe to apply       |
-| Local edit                    | Destination changed since the last apply                   | Overwrites the edit |
-| Local edit and pending update | Both changed                                               | Conflict, review    |
-| Pending creation or removal   | Target added or deleted in the source                      | Creates or removes  |
-| Unmanaged file                | Text file in a managed directory that chezmoi does not own | Adopt or move out   |
-| Syncthing conflict            | A `*.sync-conflict-*` copy in the source tree              | Resolve by hand     |
+| Kind                          | Meaning                                                           | Apply effect        |
+| :---------------------------- | :---------------------------------------------------------------- | :------------------ |
+| Pending update                | Source changed since the last apply                               | Safe to apply       |
+| Local edit                    | Destination changed since the last apply                          | Overwrites the edit |
+| Local edit and pending update | Both changed                                                      | Conflict, review    |
+| Pending creation or removal   | Target added or deleted in the source                             | Creates or removes  |
+| Unmanaged file                | Text file in a managed directory that chezmoi does not own        | Adopt or move out   |
+| Syncthing conflict            | A `*.sync-conflict-*` copy in the source tree or under `Projects` | Resolve by hand     |
 
 The unmanaged scan ignores symlinks, caches, and ELF binaries, so it reports
 only files that need a decision.
 
-## Session wrappers (`wrapper_browser.sh` and `wrapper_polkit.sh`)
+## Session wrappers (`wrapper-browser` and `wrapper-polkit`)
 
 Neither the compositors nor the systemd user units hardcode machine-specific
 binary paths. The wrappers resolve them at launch:
 
-| Wrapper              | Selects                                                                  |
-| :------------------- | :----------------------------------------------------------------------- |
-| `wrapper_browser.sh` | `$BROWSER`, then `helium-browser`, Firefox, Chromium, or Google Chrome   |
-| `wrapper_polkit.sh`  | The first available [Polkit](../glossary.md#polkit) authentication agent |
+| Wrapper           | Selects                                                                  |
+| :---------------- | :----------------------------------------------------------------------- |
+| `wrapper-browser` | `$BROWSER`, then `helium-browser`, Firefox, Chromium, or Google Chrome   |
+| `wrapper-polkit`  | The first available [Polkit](../glossary.md#polkit) authentication agent |

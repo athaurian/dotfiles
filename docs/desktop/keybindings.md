@@ -1,11 +1,14 @@
 # Keybindings
 
-`$mod` is bound to the `Super` (Windows) key. This binding set is shared between
-Sway on `thinkpad` and i3 on `optiplex`. Sharing one set keeps muscle memory
-constant across the two display servers. The few profile-specific shortcuts are
-marked in the tables below.
+`$mod` is bound to the `Super` (Windows) key. Sway on `thinkpad` and i3 on
+`optiplex` include the same shared bindings from
+`~/.config/wm/keybindings.conf`. Each window manager config keeps only the
+bindings that depend on its host or display server. The tables mirror that
+split, with the shared set first.
 
-## Window management and focus
+## Shared bindings
+
+### Window management and focus
 
 | Binding                                                                    | Action                                             |
 | :------------------------------------------------------------------------- | :------------------------------------------------- |
@@ -17,10 +20,9 @@ marked in the tables below.
 | `$mod+c`                                                                   | Center the focused floating window                 |
 | `$mod+q`                                                                   | Close the focused window                           |
 | `$mod+f`                                                                   | Toggle fullscreen                                  |
-| `$mod+Shift+Space`                                                         | Toggle floating / tiled for the focused window     |
 | `$mod+Space`                                                               | Switch focus between the tiled and floating layers |
 
-## Layout and scratchpads
+### Layout, terminals, and scratchpads
 
 | Binding                        | Action                                                                   |
 | :----------------------------- | :----------------------------------------------------------------------- |
@@ -28,40 +30,45 @@ marked in the tables below.
 | `$mod+s` / `$mod+w` / `$mod+p` | Stacking / tabbed / toggle split layout                                  |
 | `$mod+r`                       | Enter resize mode (`h/j/k/l` or arrows to resize, `Enter`/`Esc` to exit) |
 | `$mod+Return`                  | Open a terminal                                                          |
-| `$mod+grave`                   | Show or focus the dropdown terminal, or hide it when focused             |
 | `$mod+Shift+minus`             | Send the focused window to the general scratchpad                        |
 | `$mod+minus`                   | Cycle through general scratchpad windows                                 |
 
-## Applications and pickers
+### Applications and notifications
 
-| Binding                         | Action                                                                        |
-| :------------------------------ | :---------------------------------------------------------------------------- |
-| `$mod+d`                        | Toggle the application launcher (`fuzzel` / `rofi`)                           |
-| `$mod+b` / `$mod+e`             | Open the browser / file manager                                               |
-| `$mod+Ctrl+v`                   | Open [`clipboard-picker`](pickers.md#clipboard-history) (**`thinkpad` only**) |
-| `$mod+u`                        | Toggle Topgrade                                                               |
-| `$mod+Shift+p` / `$mod+Shift+b` | Open the password manager / Bluetooth manager                                 |
-| `$mod+Shift+v`                  | Open `pavucontrol`                                                            |
-| `$mod+Shift+t`                  | Toggle dark and light theme mode across the desktop                           |
+| Binding                   | Action                                            |
+| :------------------------ | :------------------------------------------------ |
+| `$mod+b` / `$mod+e`       | Open the browser / file manager                   |
+| `$mod+Shift+p`            | Open the password manager                         |
+| `$mod+Shift+v`            | Open `pavucontrol`                                |
+| `$mod+Shift+b`            | Open the Bluetooth manager                        |
+| `$mod+n` / `$mod+Shift+n` | Close the most recent / all `dunst` notifications |
 
-## Screenshots, session, and notifications
+### Session and power
 
-| Binding                                                                   | Action                                                                                           |
-| :------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------- |
-| `Print` / `Shift+Print` / `Control+Print`                                 | Capture full screen / region / focused window                                                    |
-| `$mod+Shift+x`                                                            | Lock the screen immediately                                                                      |
-| `$mod+Shift+i`                                                            | Toggle the idle / sleep inhibitor                                                                |
-| `$mod+Shift+d`                                                            | Toggle Do Not Disturb                                                                            |
-| `$mod+Ctrl+b`                                                             | Toggle the top status bar (Waybar on `thinkpad`, Polybar on `optiplex`)                          |
-| `$mod+n` / `$mod+Shift+n`                                                 | Close the most recent / all `dunst` notifications                                                |
-| `$mod+Shift+c`                                                            | Reload the window manager (and restart Polybar on `optiplex`)                                    |
-| `$mod+Shift+BackSpace` / `$mod+Shift+r` / `$mod+Shift+z` / `$mod+Shift+e` | Power off / reboot / suspend / log out. See [Pickers](pickers.md#power-actions) for confirmation |
+| Binding                                                                   | Action                                 |
+| :------------------------------------------------------------------------ | :------------------------------------- |
+| `$mod+Shift+BackSpace` / `$mod+Shift+r` / `$mod+Shift+z` / `$mod+Shift+e` | Power off / reboot / suspend / log out |
 
-## Media and hardware keys
+## Host-specific bindings
 
-| Binding                                | Action                                                                   |
-| :------------------------------------- | :----------------------------------------------------------------------- |
-| `XF86AudioRaiseVolume` / `LowerVolume` | Raise / lower the default sink volume with `pactl`                       |
-| `XF86AudioMute` / `AudioMicMute`       | Toggle speaker mute / microphone mute                                    |
-| `XF86AudioPlay` / `Next` / `Prev`      | Control the active [MPRIS](../glossary.md#mpris) player with `playerctl` |
-| `XF86MonBrightnessUp` / `Down`         | Adjust backlight brightness (**`thinkpad` only**)                        |
+Flags differ by host in the rows below. i3 uses `--release`, Sway uses
+`--no-repeat`, and the Sway media keys use `--locked`.
+
+| Binding                                              | `thinkpad` (Sway)                                       | `optiplex` (i3)                                         |
+| :--------------------------------------------------- | :------------------------------------------------------ | :------------------------------------------------------ |
+| `$mod+d`                                             | Application launcher (`fuzzel`)                         | Application launcher (`rofi -show drun`)                |
+| `$mod+u`                                             | Toggle Topgrade                                         | Toggle Topgrade                                         |
+| `$mod+Shift+Space`                                   | Toggle floating / tiled                                 | Toggle floating / tiled                                 |
+| `$mod+grave`                                         | Toggle the dropdown terminal                            | Toggle the dropdown terminal                            |
+| `$mod+Shift+i`                                       | Toggle the idle / sleep inhibitor                       | Toggle the idle / sleep inhibitor                       |
+| `$mod+Shift+t`                                       | Toggle dark and light theme mode                        | Toggle dark and light theme mode                        |
+| `$mod+Shift+d`                                       | Toggle Do Not Disturb (Waybar)                          | Toggle Do Not Disturb (Polybar)                         |
+| `$mod+Ctrl+b`                                        | Toggle Waybar                                           | Toggle Polybar                                          |
+| `$mod+Shift+c`                                       | Reload Sway                                             | Reload i3 and restart Polybar                           |
+| `$mod+Shift+x`                                       | Lock the screen                                         | Lock the screen                                         |
+| `Print` / `Ctrl+Print` / `Shift+Print`               | Screenshot full / focused / region                      | Screenshot full / focused / region                      |
+| `$mod+Ctrl+v`                                        | Open the clipboard picker                               | Not bound                                               |
+| `XF86AudioRaiseVolume` / `LowerVolume`               | Raise / lower the sink volume with `pactl`              | Raise / lower the sink volume with `pactl`              |
+| `XF86AudioMute` / `AudioMicMute`                     | Toggle speaker / microphone mute                        | Toggle speaker / microphone mute                        |
+| `XF86AudioPlay` / `Next` / `Prev` / `Pause` / `Stop` | Control the active [MPRIS](../glossary.md#mpris) player | Control the active [MPRIS](../glossary.md#mpris) player |
+| `XF86MonBrightnessUp` / `Down`                       | Adjust backlight brightness                             | Not bound                                               |

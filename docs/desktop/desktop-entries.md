@@ -24,7 +24,7 @@ Each override changes one launch property of a system entry.
 | `btop.desktop`, `nvim.desktop`, `zellij.desktop` | Launch the TUI inside `kitty`. `btop` sets `--title=btop` | Terminal launching for the TUI applications |
 | `org.keepassxc.KeePassXC.desktop`                | Prepends `env QT_QPA_PLATFORMTHEME=qt6ct` to `Exec=`      | Keeps the Qt palette correct                |
 | `logisim-evolution.desktop`                      | Sets `_JAVA_AWT_WM_NONREPARENTING=1`                      | Makes Java menus render in tiling managers  |
-| `calibre-gui.desktop`                            | Redirects `Exec` to the `calibre-desktop.sh` wrapper      | Starts Calibre through the desktop wrapper  |
+| `calibre-gui.desktop`                            | Redirects `Exec` to the `calibre-desktop` wrapper         | Starts Calibre through the desktop wrapper  |
 
 The `btop` title is functional, not cosmetic. Sway matches the title and i3
 matches the instance against a window rule that centers the terminal.

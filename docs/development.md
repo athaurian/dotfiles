@@ -26,16 +26,17 @@ One setting must stay identical in two locations.
 
 ## Window manager helpers
 
-The Sway and i3 session scripts share their logic through five libraries in
+The Sway and i3 session scripts share their logic through six libraries in
 `home/dot_local/lib/`.
 
-| Library             | Scope                                     |
-| :------------------ | :---------------------------------------- |
-| `lib_wm.sh`         | Backend selection and IPC dispatch        |
-| `lib_scratchpad.sh` | Scratchpad state and show, focus, or hide |
-| `lib_pick.sh.tmpl`  | fuzzel or rofi menu                       |
-| `lib_runtime.sh`    | Runtime directory and shared toggle state |
-| `lib_session.sh`    | Session notifications and manager helpers |
+| Library             | Scope                                       |
+| :------------------ | :------------------------------------------ |
+| `lib_wm.sh`         | Backend selection and IPC dispatch          |
+| `lib_scratchpad.sh` | Scratchpad state and show, focus, or hide   |
+| `lib_pick.sh.tmpl`  | fuzzel or rofi menu                         |
+| `lib_runtime.sh`    | Runtime directory and shared toggle state   |
+| `lib_session.sh`    | Session notifications and manager helpers   |
+| `lib_lock.sh`       | Dunst pause and screenshot blur for lockers |
 
 The backend is selected at runtime. Sway exports both `SWAYSOCK` and `I3SOCK`,
 so `SWAYSOCK` takes precedence. `tests/wm/run.sh` exercises both backends with
