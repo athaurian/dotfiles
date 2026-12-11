@@ -20,10 +20,11 @@ def active_title() -> str:
         result = subprocess.run(
             ["xdotool", "getactivewindow", "getwindowname"],
             capture_output=True,
+            check=False,
             text=True,
             timeout=5,
         )
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return ""
     if result.returncode != 0:
         return ""
