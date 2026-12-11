@@ -1,6 +1,10 @@
 #!/usr/bin/env sh
 set -eu
 
+# launcher_dim_x11.c: {{ include ".local/share/launcher-dim/launcher_dim_x11.c" | sha256sum }}
+# launcher_dim_wayland.c: {{ include ".local/share/launcher-dim/launcher_dim_wayland.c" | sha256sum }}
+# wlr-layer-shell-unstable-v1.xml: {{ include ".local/share/launcher-dim/wlr-layer-shell-unstable-v1.xml" | sha256sum }}
+
 dir="{{ .chezmoi.sourceDir }}/.local/share/launcher-dim"
 bin="$HOME/.local/bin/launcher_dim"
 

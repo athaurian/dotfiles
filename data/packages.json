@@ -68,6 +68,8 @@
       "i3-wm",
       "rofi",
       "picom",
+      "libx11",
+      "libxext",
       "feh",
       "lutgen-cli-git",
       "flameshot",

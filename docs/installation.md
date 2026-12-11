@@ -23,6 +23,11 @@ tools from the official repositories first:
 sudo pacman -S --needed chezmoi make uv git base-devel
 ```
 
+The apply compiles `launcher_dim` from source. Wayland hosts need `wayland` and
+`wayland-protocols`. X11 hosts need `libx11` and `libxext`. These packages are
+in `data/packages.json`, and `base-devel` supplies the compiler and
+`pkg-config`.
+
 ### AUR helper (`paru`)
 
 The onboarding script uses `paru` for the packages in the `aur` group. If `paru`
