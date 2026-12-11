@@ -5,6 +5,9 @@ site/
 
 __pycache__/
 *.pyc
+.cache/
+.mypy_cache/
+.ruff_cache/
 
 AGENTS.md
 home/dot_config/prettier/docs.list
