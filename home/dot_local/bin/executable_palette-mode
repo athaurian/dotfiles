@@ -40,7 +40,8 @@ flock -n 9 || {
 	exit 1
 }
 
-cd "$HOME/.local/share/chezmoi" && make "${mode}" 9>&- || {
+checkout=$(dirname "$(chezmoi source-path)")
+(cd "$checkout" && make "${mode}" 9>&-) || {
 	status=$?
 	dunstify -a palette-mode -u critical "Palette mode" \
 		"Switch to ${mode} failed." >/dev/null 2>&1 || true
