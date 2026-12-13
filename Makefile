@@ -2,7 +2,7 @@ PRETTIER := npx --yes prettier@3.9.10
 RUFF := uv run --with ruff ruff
 MYPY := uv run --with mypy mypy
 SHELLCHECK := uv run --with shellcheck-py shellcheck
-SHFMT := uv run --with shfmt-py shfmt
+SHFMT := uv run --with shfmt-py shfmt -i 0
 STYLUA := stylua
 
 MD_FILES := $(wildcard meta/*.md) $(shell find docs -type f -name '*.md' | sort) $(wildcard AGENTS.md) README.md
@@ -14,9 +14,10 @@ WAYLAND_LIBS = $(shell pkg-config --libs wayland-client)
 WAYLAND_PROTOCOLS = $(shell pkg-config --variable=pkgdatadir wayland-protocols)
 X11_CFLAGS = $(shell pkg-config --cflags x11 xext)
 X11_LIBS = $(shell pkg-config --libs x11 xext)
-SHELL_FILES := $(shell git ls-files -z --cached --others --exclude-standard -- home data meta tests .github | xargs -0 -r grep -lE '^#!.*[ /](ba|da|k|z)?sh([[:space:]]|$$)' 2>/dev/null | grep -v -e '\.tmpl$$' -e '^home/dot_config/lutgen/' | sort)
+GIT_FILE_LIST := if git rev-parse --git-dir >/dev/null 2>&1; then git ls-files -z --cached --others --exclude-standard -- home data meta tests .github; else find home data meta tests .github -type f -print0; fi
+SHELL_FILES := $(shell $(GIT_FILE_LIST) | xargs -0 -r grep -lE '^#!.*[ /](ba|da|k|z)?sh([[:space:]]|$$)' 2>/dev/null | grep -v -e '\.tmpl$$' -e '^home/dot_config/lutgen/' | sort)
 SHELL_TMPL_FILES := $(shell find home -type f -name '*.sh.tmpl' | sort)
-PY_FILES := $(shell { git ls-files --cached --others --exclude-standard -- 'home/*.py' 'tests/*.py'; git ls-files -z --cached --others --exclude-standard -- home | xargs -0 -r grep -lE '^#!.*python' 2>/dev/null; } | sort -u)
+PY_FILES := $(shell { if git rev-parse --git-dir >/dev/null 2>&1; then git ls-files --cached --others --exclude-standard -- 'home/*.py' 'tests/*.py'; git ls-files -z --cached --others --exclude-standard -- home | xargs -0 -r grep -lE '^#!.*python' 2>/dev/null; else find home tests -name '*.py'; find home -type f -perm -u+x -print0 | xargs -0 -r grep -lE '^#!.*python' 2>/dev/null; fi; } | sort -u)
 PALETTE_GENERATED := home/dot_config/lutgen
 LUA_FILES := $(sort $(shell find home/dot_config/nvim -type f -name '*.lua'))
 META_FILES := $(sort $(wildcard meta/*.py))
@@ -25,7 +26,7 @@ META_LUA_FILES := $(sort $(shell find meta -type f -name '*.lua'))
 META_MYPY := uv run --with mypy --with numpy --with pillow --with types-Pillow mypy
 PROBE_FILES := meta/probe.lua meta/probe_pills.lua meta/probe_backdrop.lua
 
-.PHONY: help format lint format-md lint-md palette check-palette light dark check check-python check-mpris check-sw check-config check-shell check-wm check-nvim check-probe check-calibre check-wlsunset check-drift check-prettier-math check-launcher check-meta check-fonts shots site social
+.PHONY: help format lint format-md lint-md palette check-palette light dark check check-python check-mpris check-sw check-config check-shell check-wm check-nvim check-probe check-calibre check-wlsunset check-drift check-prettier-math check-tooling check-launcher check-meta check-fonts shots site social
 
 .DEFAULT_GOAL := help
 
@@ -44,6 +45,7 @@ help:
 	@echo "  check-calibre     - Ruff + mypy + tests for the calibre sync scripts"
 	@echo "  check-wlsunset    - Ruff + mypy + tests for the wlsunset location script"
 	@echo "  check-drift       - Ruff + mypy + tests for the drift manager"
+	@echo "  check-tooling     - Compare first-party projects against data/tooling"
 	@echo "  check-prettier-math  - Run the prettier-math regression corpus"
 	@echo "  check-launcher    - Compile-check the launcher dim helper"
 	@echo "  check-meta        - Ruff + stylua + mypy for the repository tooling in meta/"
@@ -107,6 +109,9 @@ check-wlsunset: check-python
 
 check-drift: check-python
 	uv run python3 -u home/dot_local/bin/tests/test_chezmoi_drift.py
+
+check-tooling:
+	python3 meta/check_tooling.py
 
 check-prettier-math:
 	uv run python3 -u tests/prettier-math/run.py

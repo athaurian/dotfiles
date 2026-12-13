@@ -26,5 +26,5 @@ machine, and `make check-tooling` fails when a copy drifts from the baseline.
 ## Baseline updates
 
 1. Edit the file here.
-2. Run `make sync-tooling` to copy it into every project.
+2. Copy it into the affected projects.
 3. Run `make check-tooling` and each project's `check` target.
