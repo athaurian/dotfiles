@@ -210,7 +210,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--prettier",
-        default="bunx prettier@3.9.10",
+        default="bunx prettier@3.10.2",
         help="command that runs Prettier",
     )
     parser.add_argument(

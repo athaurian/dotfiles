@@ -1,4 +1,4 @@
-PRETTIER := npx --yes prettier@3.9.10
+PRETTIER := npx --yes prettier@3.10.2
 RUFF := uv run --with ruff ruff
 MYPY := uv run --with mypy mypy
 SHELLCHECK := uv run --with shellcheck-py shellcheck
@@ -178,7 +178,7 @@ check-config:
 	sh meta/check-config.sh
 
 site:
-	uv run --with zensical==0.1.5 zensical build --strict
+	uv run --with zensical==0.1.6 zensical build --strict
 
 social:
 	meta/shots/social.py
