@@ -100,8 +100,8 @@ a separate cache. [Wallpapers](../desktop/wallpapers.md) lists both paths.
 `meta/palette.toml` is the only supported edit point. After changing it,
 regenerate the derived files at the required scope:
 
-- **Files only:** `make palette`
-- **Files and live session:** a mode switch, following the sequence above
+- **Files only:** `make palette`.
+- **Files and live session:** a mode switch, following the sequence above.
 
 ## Intentional exceptions outside `meta/palette.toml`
 

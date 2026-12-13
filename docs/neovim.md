@@ -40,7 +40,7 @@ mode switch reaches running instances in three stages:
 1. When you press `$mod+Shift+t` or run `make dark` / `make light`, the sequence
    in [Mode switch behavior](system/palette-system.md#mode-switch-behavior)
    starts.
-2. `chezmoi` rewrites `~/.config/nvim/lua/plugins/colorscheme.lua`.
+2. `chezmoi` rewrites `~/.config/nvim/lua/plugins/colorscheme.lua`
 3. The watcher in `lua/config/palette.lua` reloads the colorscheme in every
    running instance. No restart is necessary.
 
