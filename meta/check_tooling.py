@@ -17,7 +17,14 @@ from pathlib import Path
 HOME = Path.home()
 PROJECTS = HOME / "Projects"
 CANON = Path(__file__).resolve().parents[1] / "data" / "tooling"
-SKIP = ("/github/others/", "/archive/", "/learn/", "/research/", "/node_modules/", "/.venv/")
+SKIP = (
+    "/github/others/",
+    "/archive/",
+    "/learn/",
+    "/research/",
+    "/node_modules/",
+    "/.venv/",
+)
 
 
 def project_dirs() -> list[Path]:
@@ -73,7 +80,9 @@ def check_biome(path: Path, problems: list[str]) -> None:
             if isinstance(value, dict):
                 for sub, sub_value in value.items():
                     if have.get(key, {}).get(sub) != sub_value:
-                        problems.append(f"biome {section}.{key}.{sub} is {have.get(key, {}).get(sub)!r}")
+                        problems.append(
+                            f"biome {section}.{key}.{sub} is {have.get(key, {}).get(sub)!r}"
+                        )
             elif have.get(key) != value:
                 problems.append(f"biome {section}.{key} is {have.get(key)!r}")
     if not local.get("vcs", {}).get("useIgnoreFile"):
