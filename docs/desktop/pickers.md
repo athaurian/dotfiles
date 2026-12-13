@@ -7,8 +7,10 @@ contrast, the clipboard picker is a `kitty` window driven by `fzf`. The
 [machine comparison](../machines.md#differences-between-thinkpad-and-optiplex)
 lists the full set of per-host choices.
 
-A second press closes a focused picker. The clipboard and dropdown-terminal
-bindings focus an open but unfocused picker instead of hiding it.
+Pressing a picker's shortcut again closes it when it is focused. For the
+clipboard picker (`$mod+Ctrl+v`) and the dropdown terminal (`$mod+grave`),
+pressing the shortcut while the window is unfocused focuses it instead of hiding
+it.
 
 <figure class="screenshot">
   <img src="../images/picker-dim-light.webp#only-light" alt="The application launcher centered over a dimmed Neovim window.">
@@ -39,9 +41,10 @@ removes it when the menu closes.
   <img src="../images/picker-poweroff.webp#only-dark" alt="A power-off confirmation dialog in dark mode with yes and no options.">
 </figure>
 
-Power off, reboot, and logout require confirmation and save the session before
-they run, as described in [Session manager](session-manager.md). Locking is
-non-destructive and immediate. The menu uses the per-machine dialog program.
+The power actions require confirmation through the per-machine dialog program.
+Power off, reboot, and logout also save the session before running, as described
+in [Session manager](session-manager.md). Suspend does not save a session
+snapshot, and locking is non-destructive and immediate.
 
 | Binding                | Action    | Confirmation  |
 | :--------------------- | :-------- | :------------ |
@@ -65,9 +68,12 @@ fresh. The prompt is skipped when the saved state has no restorable content. See
   <img src="../images/picker-clipboard.webp#only-dark" alt="The clipboard history picker listing five entries, with the palette card previewed beside them.">
 </figure>
 
-[`clipboard-picker`](https://github.com/athaurian/clipboard-picker) opens inside
-a centered floating `kitty` window. The picker renders clipboard history with
-inline image previews.
+Clipboard history is available on `thinkpad` ([Wayland](../glossary.md#wayland))
+only. Press `$mod+Ctrl+v` to open
+[`clipboard-picker`](https://github.com/athaurian/clipboard-picker) inside a
+centered floating `kitty` window. The picker renders clipboard history with
+inline image previews. On `optiplex` ([X11](../glossary.md#x11)), clipboard
+history is not bound and the standard X11 selection is used.
 
 | Property       | Value                            |
 | :------------- | :------------------------------- |
@@ -80,4 +86,4 @@ Key bindings act on the selected entry.
 | Binding             | Action                   |
 | :------------------ | :----------------------- |
 | `Enter`             | Copies the selected item |
-| `Delete` / `Ctrl-D` | Removes it from history  |
+| `Delete` / `Ctrl+D` | Removes it from history  |

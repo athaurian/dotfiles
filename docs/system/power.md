@@ -4,12 +4,13 @@ Thresholds apply only where the kernel exposes writable charge attributes. Other
 hosts are skipped when the attributes are absent. The configuration uses two
 values and two attributes.
 
-| Setting            | Value | Requires                         |
-| :----------------- | :---- | :------------------------------- |
-| Start threshold    | 75%   | `charge_control_start_threshold` |
-| Stop threshold     | 80%   | `charge_control_end_threshold`   |
-| Attribute location | None  | `/sys/class/power_supply/`       |
-| Installed by       | None  | `chezmoi apply`                  |
+| Threshold | Value | Kernel attribute                 |
+| :-------- | :---- | :------------------------------- |
+| Start     | 75%   | `charge_control_start_threshold` |
+| Stop      | 80%   | `charge_control_end_threshold`   |
+
+Both attributes are under `/sys/class/power_supply/`, and `chezmoi apply`
+installs the persistence units.
 
 ## Installers
 
@@ -48,8 +49,8 @@ exits early in these cases:
 ## Changing the limit
 
 Edit the start (`75`) and end (`80`) thresholds in
-`data/charge-threshold/charge-threshold` inside the `chezmoi` source tree, then
-apply:
+`data/charge-threshold/charge-threshold` at the `chezmoi` checkout root
+(`~/.local/share/chezmoi`), then apply:
 
 ```bash
 chezmoi apply

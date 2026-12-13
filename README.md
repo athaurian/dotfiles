@@ -27,7 +27,8 @@ someone else finds it useful.
 
 ## Quick bootstrap
 
-Before bootstrapping, complete the repository setup in the
+Before bootstrapping, install the prerequisites and configure the package
+repositories described in the
 [Installation guide](https://athaurian.github.io/dotfiles/installation/). Then
 run:
 

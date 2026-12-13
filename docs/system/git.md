@@ -23,8 +23,7 @@ The GitHub CLI supplies credentials for `github.com` and `gist.github.com`.
 ### Passphrase cache
 
 `gpg-agent` stores passphrases in memory, so repeated signatures don't prompt
-for a passphrase again. Chezmoi deploys the cache settings to
-`~/.gnupg/gpg-agent.conf` from `home/private_dot_gnupg/private_gpg-agent.conf`.
+for a passphrase again.
 
 | Setting                 | Value  | Effect                                                |
 | :---------------------- | :----- | :---------------------------------------------------- |
@@ -93,11 +92,10 @@ the `sw` wallpaper utility.
 
 ### Destructive aliases
 
-A second group changes history or overwrites remote state. I list these
-separately because each can discard work, publish it irreversibly, or commit
-more than the staged set:
+A second group rewrites history, overwrites remote branches, or commits
+untracked files:
 
-| Alias   | Command                                                          | Effect                                                        |
+| Alias   | Expands to                                                       | Effect                                                        |
 | :------ | :--------------------------------------------------------------- | :------------------------------------------------------------ |
 | `ca`    | `commit --amend --no-edit`                                       | Amends the current commit with staged changes                 |
 | `undo`  | `reset --soft HEAD~1`                                            | Drops the last commit and keeps its changes staged            |

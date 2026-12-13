@@ -48,13 +48,13 @@ idle managers, and session startup, stay in the per-machine trees.
 `data/packages.json` is the declarative source for package installation. The
 onboarding script consumes five top-level keys:
 
-| Key        | Installer | Contents                                                                                  | Failure behavior                           |
-| :--------- | :-------- | :---------------------------------------------------------------------------------------- | :----------------------------------------- |
-| `pacman`   | `pacman`  | Official-repository packages grouped into `desktop`, `system`, `tui`, `fonts`, and `apps` | None                                       |
-| `cachyos`  | `pacman`  | Packages from the CachyOS repository                                                      | None                                       |
-| `custom`   | `pacman`  | Packages from the `forge` repository                                                      | None                                       |
-| `aur`      | `paru`    | AUR packages                                                                              | The script exits `1` when `paru` is absent |
-| `machines` | `pacman`  | Per-hostname extras, with `thinkpad` as the fallback for other hosts                      | None                                       |
+| Key        | Installer | Contents                                                                                  | Failure behavior                                           |
+| :--------- | :-------- | :---------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
+| `pacman`   | `pacman`  | Official-repository packages grouped into `desktop`, `system`, `tui`, `fonts`, and `apps` | Stops if `pacman` fails                                    |
+| `cachyos`  | `pacman`  | Packages from the CachyOS repository                                                      | Stops if `pacman` fails                                    |
+| `custom`   | `pacman`  | Packages from the `forge` repository                                                      | Exits non-zero when the `forge` repository is unconfigured |
+| `aur`      | `paru`    | AUR packages                                                                              | Prints the AUR list and exits `1` when `paru` is absent    |
+| `machines` | `pacman`  | Per-hostname extras, with `thinkpad` as the fallback for other hosts                      | Stops if `pacman` fails                                    |
 
 ### Consistency mechanisms
 
@@ -87,7 +87,7 @@ machine state unavailable in CI stay local.
 | Target                     | Scope                                                                           | In aggregate | CI workflow  |
 | :------------------------- | :------------------------------------------------------------------------------ | :----------- | :----------- |
 | `make check`               | Runs the targets marked Yes below, beginning with `make check-palette`          | All          | Not used     |
-| `make check-palette`       | Regenerates the palette and fails when a generated LUT changes                  | Yes          | Not used     |
+| `make check-palette`       | Regenerates the palette and fails when a tracked `lutgen` palette file changes  | Yes          | Not used     |
 | `make check-python`        | Ruff, mypy, and format checks over every Python file under `home/` and `tests/` | Yes          | `checks`     |
 | `make check-mpris`         | Ruff, mypy, and unit tests for the shared MPRIS poller                          | Yes          | `checks`     |
 | `make check-sw`            | Ruff, mypy, and unit tests for the `sw` wallpaper utility                       | Yes          | `checks`     |
@@ -103,3 +103,14 @@ machine state unavailable in CI stay local.
 | `make check-fonts`         | Asserts that the documentation site loads fonts from the shared theme           | Yes          | `build-site` |
 | `make check-config`        | Runs each installed program's configuration validator against applied files     | No           | Local only   |
 | `make check-probe`         | Compares the deployed Neovim highlights against the palette                     | No           | Local only   |
+
+## Regenerating documentation screenshots
+
+To regenerate the documentation screenshots, run the automatic captures and then
+the manual ones. The capture script stages windows on workspace 3. That
+workspace must be empty before it runs. From `~/.local/share/chezmoi`:
+
+1. Run `make shots` to cycle through dark and light modes and capture the
+   desktop, picker, and editor images into `docs/images/`.
+2. Capture the lock-screen and Discord images manually. Their steps are in
+   [`meta/shots.md`](https://github.com/athaurian/dotfiles/blob/main/meta/shots.md).

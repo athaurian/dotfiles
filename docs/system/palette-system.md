@@ -17,14 +17,18 @@ mode switch changes the live desktop. Regeneration only rewrites files in the
 checkout. The distinction matters when a theme looks stale. A regenerated file
 has no effect until it's applied.
 
-| Command                               | Mode file written | Files regenerated | Live desktop changed |
-| :------------------------------------ | :---------------- | :---------------- | :------------------- |
-| `make dark` / `make light`            | Yes               | Yes               | Yes                  |
-| `make palette MODE=dark` (or `light`) | No                | Yes               | No                   |
-| `make shots`                          | Yes               | Yes               | Yes                  |
+| Command                                               | Mode file written | Files regenerated | Live desktop changed |
+| :---------------------------------------------------- | :---------------- | :---------------- | :------------------- |
+| `make dark` / `make light`                            | Yes               | Yes               | Yes                  |
+| `make palette` (optional `MODE=dark` or `MODE=light`) | No                | Yes               | No                   |
+| `make shots`                                          | Yes               | Yes               | Yes                  |
 
 The screenshot run switches modes to capture both variants and restores the
 original mode on exit, so the recorded mode ends up unchanged.
+
+Without `MODE`, `make palette` reads `~/.local/state/palette-mode` and falls
+back to `dark` when the file is absent. Passing `MODE` overrides the target mode
+for that run without updating the state file.
 
 ### Terms
 
@@ -48,8 +52,8 @@ the run at the failing stage:
 3. Apply the derived files with `chezmoi apply --force`. The force flag
    overwrites destination files that differ from the source.
 4. The apply runs the `run_onchange_after_gtk-mode-hook.sh.tmpl` hook, which
-   updates the running applications listed below. Neovim uses its own watcher in
-   the next step.
+   updates the consumers listed below. Neovim uses its own watcher in the next
+   step.
 5. The watcher in `lua/config/palette.lua` reloads the colorscheme in every
    running Neovim instance.
 
@@ -58,15 +62,15 @@ during the apply. The remaining stages separate file generation from process
 reload. An application that keeps a palette in memory requires a signal, not a
 rewritten configuration file.
 
-| Application               | Update behavior                                            |
-| :------------------------ | :--------------------------------------------------------- |
-| GTK applications          | GSettings keys for theme, icons, and fonts                 |
-| Calibre                   | Its UI palette configuration, only while the app is closed |
-| Wallpaper                 | Recolored through `sw --restore`                           |
-| Sway, i3, Waybar, Polybar | Reload their updated configuration files                   |
-| `kitty`                   | Repaints open windows on `SIGUSR1`                         |
-| `dunst`                   | Reloads its configuration                                  |
-| `picom` (X11)             | Restarts with the updated configuration                    |
+| Application                         | Update behavior                                                        |
+| :---------------------------------- | :--------------------------------------------------------------------- |
+| GTK applications                    | [GSettings](../glossary.md#gsettings) keys for theme, icons, and fonts |
+| Calibre                             | Its UI palette configuration, only while the app is closed             |
+| Wallpaper                           | Recolored through `sw --restore`                                       |
+| Sway, i3, Waybar, Polybar           | Reload their updated configuration files                               |
+| `kitty`                             | Repaints open windows on `SIGUSR1`                                     |
+| `dunst`                             | Reloads its configuration                                              |
+| `picom` ([X11](../glossary.md#x11)) | Restarts with the updated configuration                                |
 
 Calibre is guarded because it rewrites its own configuration on exit. An edit
 made while a window is open would be lost.
@@ -84,10 +88,10 @@ This is the right choice when:
 
 The generator writes these files. Don't edit them by hand.
 
-| Path                                              | Contents                                      | Tracked | Used by                                                                    |
-| :------------------------------------------------ | :-------------------------------------------- | :------ | :------------------------------------------------------------------------- |
-| `home/.chezmoidata.yaml`                          | The chezmoi template data for the active mode | No      | Every palette-aware template, which reads its tokens from this file        |
-| `home/dot_config/lutgen/neutral`, `neutral-light` | `lutgen` palette lists for both modes         | Yes     | [`sw`](../desktop/wallpapers.md), which passes the active list to `lutgen` |
+| Path                                              | Contents                                      | Tracked | Used by                                                                                             |
+| :------------------------------------------------ | :-------------------------------------------- | :------ | :-------------------------------------------------------------------------------------------------- |
+| `home/.chezmoidata.yaml`                          | The chezmoi template data for the active mode | No      | Every palette-aware template, which reads its tokens from this file                                 |
+| `home/dot_config/lutgen/neutral`, `neutral-light` | `lutgen` palette lists for both modes         | Yes     | [`sw`](../desktop/wallpapers.md), which passes the active list to [`lutgen`](../glossary.md#lutgen) |
 
 `lutgen` converts the active list into a [Hald CLUT](../glossary.md#hald-clut)
 and caches the result in the utility's cache directory. Rendered wallpapers use
@@ -101,7 +105,7 @@ regenerate the derived files at the required scope:
 
 ## Intentional exceptions outside `meta/palette.toml`
 
-Four places use fixed colors instead of the palette:
+Four places do not read hex tokens directly from `meta/palette.toml`:
 
 1. **Shell prompt (`PS1`):** Uses standard terminal ANSI color slots (`1–7`),
    which adapt when the terminal reloads its palette.

@@ -51,18 +51,17 @@ mode switch reaches running instances in three stages:
   <img src="images/neovim-discord.webp#only-dark" alt="A Discord activity card showing Neovim editing a Python file in the chezmoi repository, with a View Repository button.">
 </figure>
 
-`cord.nvim` publishes the current editor activity to Discord. I suppress
-workspace and file details in sensitive repositories by creating an empty
-`.cordprivate` file at the project root:
+`cord.nvim` publishes the current editor activity to Discord. To suppress
+workspace and file details for a repository, create an empty `.cordprivate`
+marker file at the workspace root (or in the current directory when no workspace
+is set):
 
 ```bash
 touch .cordprivate
 ```
 
-A marker file suppresses presence details for a project. The plugin checks for
-`.cordprivate` at the workspace root, or in the current directory when no
-workspace is set. When the marker is found, the plugin replaces three fields
-with a generic editing message:
+When `.cordprivate` is present, the plugin replaces three fields with a generic
+editing message:
 
 - the project name
 - the filename

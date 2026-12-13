@@ -12,18 +12,19 @@ Snapshots are stored under `$XDG_STATE_HOME`, which defaults to
 
 The power menu treats save failures, empty sessions, and suspend differently.
 
-| Condition            | Behavior                                                                                                                                |
-| :------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| Save fails           | The action is canceled, and a desktop notification is shown when a notifier is available                                                |
-| Session is empty     | The previous snapshot is retained, and the action continues                                                                             |
-| Suspend is requested | No snapshot is written. Sway locks the screen first and cancels suspend when swaylock is not running after a one-second readiness check |
+| Condition            | Behavior                                                                                                                                                                                                                               |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Save fails           | The action is canceled, and a desktop notification is shown when a notifier is available                                                                                                                                               |
+| Session is empty     | The previous snapshot is retained, and the action continues                                                                                                                                                                            |
+| Suspend is requested | No snapshot is written. On `thinkpad`, Sway locks the screen first and cancels suspend when `swaylock` is not running after a one-second readiness check. On `optiplex`, `xss-lock --transfer-sleep-lock` locks the screen for suspend |
 
 ## Restore at login
 
 Restoration reconstructs the saved workspaces and layouts. Floating windows also
 recover their saved positions. When the snapshot contains no restorable content,
 login skips the prompt and starts a fresh session. Otherwise, the per-machine
-picker described in [Pickers](pickers.md) presents the restore choice.
+picker described in [Session restore](pickers.md#session-restore) presents the
+restore choice.
 
 The prompt has two explicit responses and a three-second timeout.
 

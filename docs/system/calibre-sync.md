@@ -6,7 +6,7 @@ staging directory and then makes the remote copy match it. The remote copy is a
 derived artifact. Every run rewrites it from the staging directory, and it keeps
 no state of its own. The sync runs only on `thinkpad`.
 
-| Role              | Location                                   |
+| Property          | Value                                      |
 | :---------------- | :----------------------------------------- |
 | Local library     | `~/Library`                                |
 | Staging directory | `~/.cache/calibre-drive-sync/flat`         |
@@ -25,12 +25,12 @@ builds a readable filename from its metadata:
 Author - Series 01 - Title [short-hash].ext
 ```
 
-| Filename component | Source                         |
-| :----------------- | :----------------------------- |
-| Author             | Book author                    |
-| Series             | Series name and series index   |
-| Title              | Book title                     |
-| Short hash         | Disambiguates duplicate titles |
+| Filename component | Meaning                                                       |
+| :----------------- | :------------------------------------------------------------ |
+| Author             | Book author from Calibre metadata                             |
+| Series             | Series name and series index, omitted when absent             |
+| Title              | Book title from Calibre metadata                              |
+| Short hash         | Hash of the book metadata that disambiguates duplicate titles |
 
 The hash also lets the script detect renamed metadata without re-uploading
 unchanged book data.

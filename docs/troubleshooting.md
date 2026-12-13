@@ -22,6 +22,8 @@ orphan on every machine that already has it.
 | `.chezmoiremove` | The source root, `home/` | A path listed here and in the ignore file is not removed |
 | `.chezmoiignore` | The source root, `home/` | Takes precedence over a removal entry                    |
 
+Both are [chezmoi special files](glossary.md#chezmoi-special-files).
+
 ## Stale palette or incorrect mode
 
 | Property     | Value                                                  |
@@ -37,7 +39,8 @@ an error, while the toggle and `sw` treat it as `dark`.
 ### Target comparison
 
 The targets differ in which state they change. The comparison below is repeated
-from [Mode switch behavior](system/palette-system.md#mode-switch-behavior).
+from
+[Generating and applying palettes](system/palette-system.md#generating-and-applying-palettes).
 
 | Command                               | Mode file written | Files regenerated | Live desktop changed |
 | :------------------------------------ | :---------------- | :---------------- | :------------------- |
@@ -53,10 +56,10 @@ to capture both variants and restores the original mode on exit.
 Apply and regeneration touch different state. A regenerated file has no effect
 until it's applied.
 
-| Operation       | Reads                         | Writes   | Regenerates derived files | Deletes obsolete destinations |
-| :-------------- | :---------------------------- | :------- | :------------------------ | :---------------------------- |
-| `chezmoi apply` | Source tree and derived files | `$HOME`  | No                        | No                            |
-| `make palette`  | `meta/palette.toml`           | Checkout | Yes                       | Not applicable                |
+| Operation       | Reads                         | Writes   | Regenerates derived files | Deletes obsolete destinations  |
+| :-------------- | :---------------------------- | :------- | :------------------------ | :----------------------------- |
+| `chezmoi apply` | Source tree and derived files | `$HOME`  | No                        | Only paths in `.chezmoiremove` |
+| `make palette`  | `meta/palette.toml`           | Checkout | Yes                       | Not applicable                 |
 
 To propagate an edit of `meta/palette.toml`, the single source file for palette
 tokens, use one of two paths:
@@ -68,13 +71,14 @@ tokens, use one of two paths:
 ## Failure during package installation
 
 The onboarding script reports the first unmet prerequisite and exits non-zero.
-Each message identifies a distinct failure:
+When `paru` is missing, it installs the repository packages first and then exits
+`1`. Each message identifies a distinct failure:
 
-| Message                                               | Cause                           | Corrective action                                                                                       |
-| :---------------------------------------------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------ |
-| `custom 'forge' repository is not configured`         | The repository stanza is absent | Complete [step 1 of the installation guide](installation.md#1-add-the-forge-package-repository).        |
-| `paru not found, install these AUR packages manually` | The AUR helper is missing       | Install `paru`, then run `make dark` or `make light` again.                                             |
-| `uv not found`                                        | The Python runner is missing    | Install `uv` from the official repositories. The mode-switch targets and the tooling checks require it. |
+| Message                                               | Cause                                        | Corrective action                                                                                       |
+| :---------------------------------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `custom 'forge' repository is not configured`         | The repository stanza is absent              | Complete [step 1 of the installation guide](installation.md#1-add-the-forge-package-repository).        |
+| `paru not found, install these AUR packages manually` | The [AUR](glossary.md#aur) helper is missing | Install `paru`, then run `make dark` or `make light` again.                                             |
+| `uv not found`                                        | The Python runner is missing                 | Install `uv` from the official repositories. The mode-switch targets and the tooling checks require it. |
 
 ## Inactive user service
 
@@ -98,8 +102,9 @@ name from [Background services](system/services.md).
 
 [Compositor](glossary.md#compositor)-dependent units start after the machine's
 [session target](glossary.md#session-target). Restart them from a terminal
-inside the graphical session. A TTY doesn't have the required Wayland or X11
-environment. See [Background services](system/services.md) for the unit list.
+inside the graphical session. A TTY doesn't have the required
+[Wayland](glossary.md#wayland) or [X11](glossary.md#x11) environment. See
+[Background services](system/services.md) for the unit list.
 
 ## Changes that don't take effect
 

@@ -1,12 +1,13 @@
-# Tools
+# Utility scripts
 
 The helper scripts in `home/dot_local/bin/` are installed to `~/.local/bin`.
-They fall into two groups.
+They cover three areas.
 
-| Group                        | Purpose                                           |
-| :--------------------------- | :------------------------------------------------ |
-| Markdown formatting wrappers | Protect LaTeX math spans from the pinned Prettier |
-| Session helpers              | Resolve machine-specific values at runtime        |
+| Group                        | Purpose                                                           |
+| :--------------------------- | :---------------------------------------------------------------- |
+| Markdown formatting wrappers | Protect LaTeX math spans from the pinned Prettier                 |
+| Runtime and session helpers  | Resolve location coordinates and host-specific binaries at launch |
+| Drift monitoring             | Detect, classify, and review `chezmoi` configuration drift        |
 
 ## `prettier-math`, `format-docs`, and `format-vault`
 
@@ -15,11 +16,11 @@ Markdown emphasis. That misreading corrupts equations and alters table column
 widths when prose wraps. The wrappers protect math spans before they pass files
 to Prettier, then restore them unchanged.
 
-| Script          | Input set                        | Failure                         | Guarantee                                            |
-| :-------------- | :------------------------------- | :------------------------------ | :--------------------------------------------------- |
-| `prettier-math` | Files passed on the command line | None                            | Single-line spans keep their character length        |
-| `format-docs`   | `~/.config/prettier/docs.list`   | Exits `1` if the list is absent | The list is machine-local and outside the repository |
-| `format-vault`  | `~/Obsidian`                     | None                            | See the skipped directories below                    |
+| Script          | Input set                        | Notes                                                                             |
+| :-------------- | :------------------------------- | :-------------------------------------------------------------------------------- |
+| `prettier-math` | Files passed on the command line | Single-line math spans keep their character length so wrapped tables stay aligned |
+| `format-docs`   | `~/.config/prettier/docs.list`   | Machine-local list outside the repository. Exits `1` when the list is absent      |
+| `format-vault`  | `~/Obsidian`                     | Skips the five directories listed below                                           |
 
 The wrapper protects formulas in three steps:
 
@@ -42,11 +43,11 @@ Both `format-docs` and `format-vault` rewrite matching files in place.
 The location helper refreshes the coordinates used by the color-temperature
 daemons on both machines.
 
-| Property  | Value                                                              |
-| :-------- | :----------------------------------------------------------------- |
-| Output    | `~/.config/wlsunset.env`                                           |
-| Variables | `WLSUNSET_LATITUDE`, `WLSUNSET_LONGITUDE`                          |
-| Consumers | `wlsunset.service` on `thinkpad`, `redshift.service` on `optiplex` |
+| Property  | Value                                                                                     |
+| :-------- | :---------------------------------------------------------------------------------------- |
+| Output    | `~/.config/wlsunset.env`                                                                  |
+| Variables | `WLSUNSET_LATITUDE`, `WLSUNSET_LONGITUDE`                                                 |
+| Consumers | `wlsunset.service` on `thinkpad`, `redshift.service` on `optiplex`, and `~/.bash_profile` |
 
 The location sources are checked in this order:
 
@@ -115,8 +116,9 @@ only files that need a decision.
 
 ## Session wrappers (`wrapper-browser` and `wrapper-polkit`)
 
-Neither the compositors nor the systemd user units hardcode machine-specific
-binary paths. The wrappers resolve them at launch:
+Neither the [compositors](../glossary.md#compositor) nor the systemd
+[user units](../glossary.md#systemd-user-unit) hardcode machine-specific binary
+paths. The wrappers resolve them at launch:
 
 | Wrapper           | Selects                                                                  |
 | :---------------- | :----------------------------------------------------------------------- |

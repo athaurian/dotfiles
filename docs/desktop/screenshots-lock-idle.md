@@ -3,17 +3,18 @@
 Captures are copied to the clipboard. With `satty`, the edited image is also
 saved to `~/Pictures/Screenshots/` with a timestamped filename when you save it.
 The i3 Flameshot capture saves directly. Capture commands differ between
-profiles because Wayland and X11 expose different window-information interfaces.
+profiles because [Wayland](../glossary.md#wayland) and [X11](../glossary.md#x11)
+expose different window-information interfaces.
 
 ## Shortcuts
 
-| Shortcut        | Action                  | `thinkpad` (Wayland)                                            | `optiplex` (X11)                                                 |
-| :-------------- | :---------------------- | :-------------------------------------------------------------- | :--------------------------------------------------------------- |
-| `Print`         | Full screen             | `grim` (+ optional `satty` editor) + `wl-copy`                  | `flameshot full -c`                                              |
-| `Shift+Print`   | Rectangular region      | `slurp` + `grim`                                                | `flameshot gui -c`                                               |
-| `Control+Print` | Single window           | Focused window's dimensions from `swaymsg -t get_tree` + `grim` | `xdotool getactivewindow` + `flameshot gui -c --region`          |
-| `$mod+Shift+x`  | Lock screen immediately | `swaylock`                                                      | `i3lock`                                                         |
-| `$mod+Shift+i`  | Toggle idle inhibitor   | Pauses/resumes `swayidle` timeouts                              | Toggles X11 screensaver and [DPMS](../glossary.md#dpms) timeouts |
+| Shortcut       | Action                  | `thinkpad` (Wayland)                                            | `optiplex` (X11)                                                 |
+| :------------- | :---------------------- | :-------------------------------------------------------------- | :--------------------------------------------------------------- |
+| `Print`        | Full screen             | `grim` (+ optional `satty` editor) + `wl-copy`                  | `flameshot full -c`                                              |
+| `Shift+Print`  | Rectangular region      | `slurp` + `grim`                                                | `flameshot gui -c`                                               |
+| `Ctrl+Print`   | Single window           | Focused window's dimensions from `swaymsg -t get_tree` + `grim` | `xdotool getactivewindow` + `flameshot gui -c --region`          |
+| `$mod+Shift+x` | Lock screen immediately | `swaylock`                                                      | `i3lock`                                                         |
+| `$mod+Shift+i` | Toggle idle inhibitor   | Pauses/resumes `swayidle` timeouts                              | Toggles X11 screensaver and [DPMS](../glossary.md#dpms) timeouts |
 
 ### Focused-window capture differences
 
@@ -39,11 +40,5 @@ normal idle unit back in.
 
 ## Regenerating documentation screenshots
 
-To regenerate the documentation screenshots, run the automatic captures and then
-the manual ones. The capture script stages windows on workspace 3. That
-workspace must be empty before it runs. From `~/.local/share/chezmoi`:
-
-1. Run `make shots` to cycle through dark and light modes and capture the
-   desktop, picker, and editor images into `docs/images/`.
-2. Capture the lock-screen and Discord images manually. Their steps are in
-   [`meta/shots.md`](https://github.com/athaurian/dotfiles/blob/main/meta/shots.md).
+To regenerate the screenshots published on this documentation site, see
+[Regenerating documentation screenshots](../development.md#regenerating-documentation-screenshots).

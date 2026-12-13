@@ -40,9 +40,9 @@ The display-server layer changes the tools chosen for these roles:
 | Window manager         | Sway                                         | i3 + `picom`                                    |
 | Status bar             | Waybar                                       | Polybar (`polybar-pinned` for 1366px displays)  |
 | App launcher and menus | `fuzzel`                                     | `rofi`                                          |
-| Wallpaper daemon       | `awww`                                       | `feh`                                           |
+| Wallpaper tool         | `awww` (`awww-daemon.service`)               | `feh`                                           |
 | Screen lock            | `swaylock`                                   | `i3lock`                                        |
-| Idle manager           | `swayidle`                                   | `xss-lock` + X11 DPMS                           |
+| Idle manager           | `swayidle`                                   | `xss-lock` + X11 [DPMS](glossary.md#dpms)       |
 | Night light            | `wlsunset`                                   | `redshift`                                      |
 | Screenshots            | `grim` + `slurp`                             | `flameshot`                                     |
 | Clipboard history      | `cliphist` + `wl-paste` + `clipboard-picker` | Standard X11 selection only (no history picker) |

@@ -2,9 +2,9 @@
 
 `$mod` is bound to the `Super` (Windows) key. Sway on `thinkpad` and i3 on
 `optiplex` include the same shared bindings from
-`~/.config/wm/keybindings.conf`. Each window manager config keeps only the
-bindings that depend on its host or display server. The tables mirror that
-split, with the shared set first.
+`~/.config/wm/keybindings.conf`. Each window manager config keeps bindings that
+depend on its host, display server, or window-manager-specific `bindsym` flags.
+The tables mirror that split, with the shared set first.
 
 ## Shared bindings
 
@@ -57,12 +57,12 @@ Flags differ by host in the rows below. i3 uses `--release`, Sway uses
 | Binding                                              | `thinkpad` (Sway)                                       | `optiplex` (i3)                                         |
 | :--------------------------------------------------- | :------------------------------------------------------ | :------------------------------------------------------ |
 | `$mod+d`                                             | Application launcher (`fuzzel`)                         | Application launcher (`rofi -show drun`)                |
-| `$mod+u`                                             | Toggle Topgrade                                         | Toggle Topgrade                                         |
+| `$mod+u`                                             | Toggle the Topgrade scratchpad terminal                 | Toggle the Topgrade scratchpad terminal                 |
 | `$mod+Shift+Space`                                   | Toggle floating / tiled                                 | Toggle floating / tiled                                 |
 | `$mod+grave`                                         | Toggle the dropdown terminal                            | Toggle the dropdown terminal                            |
 | `$mod+Shift+i`                                       | Toggle the idle / sleep inhibitor                       | Toggle the idle / sleep inhibitor                       |
 | `$mod+Shift+t`                                       | Toggle dark and light theme mode                        | Toggle dark and light theme mode                        |
-| `$mod+Shift+d`                                       | Toggle Do Not Disturb (Waybar)                          | Toggle Do Not Disturb (Polybar)                         |
+| `$mod+Shift+d`                                       | Toggle `dunst` Do Not Disturb and refresh Waybar        | Toggle `dunst` Do Not Disturb and refresh Polybar       |
 | `$mod+Ctrl+b`                                        | Toggle Waybar                                           | Toggle Polybar                                          |
 | `$mod+Shift+c`                                       | Reload Sway                                             | Reload i3 and restart Polybar                           |
 | `$mod+Shift+x`                                       | Lock the screen                                         | Lock the screen                                         |

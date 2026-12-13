@@ -6,13 +6,16 @@ colors in memory.
 
 ## Live toggle behavior
 
-The toggle flips the recorded mode and then runs the same apply sequence as
+The toggle writes the opposite mode (`dark` or `light`) to
+`~/.local/state/palette-mode` and runs the same mode-switch sequence as
 `make dark` / `make light`, described in
-[Mode switch behavior](../system/palette-system.md#mode-switch-behavior). The
-sequence updates both the files and the running applications.
+[Mode switch behavior](../system/palette-system.md#mode-switch-behavior). That
+sequence regenerates derived files, applies them, and reloads running
+applications.
 
 The GTK and Calibre updates are described in
-[Applications](applications.md#theme-synchronization-hook).
+[Applications](applications.md#theme-synchronization-hook), and live Neovim
+reloading is described in [Neovim](../neovim.md#live-palette-synchronization).
 
 A rewritten configuration file doesn't change a process that already cached the
 old palette in memory. The hook and the Neovim watcher are the explicit reload

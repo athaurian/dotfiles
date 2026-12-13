@@ -1,16 +1,17 @@
 # Installation
 
-Installation has three stages. First prepare the host and add the signed `forge`
-repository. Then run the bootstrap target, which installs the packages and
-deploys the configuration. Each stage assumes the previous one is done.
+Installation has three stages. First prepare the host prerequisites, then add
+the signed `forge` repository, and finally run the bootstrap target to install
+packages and deploy the configuration. Each stage assumes the previous one is
+done.
 
 ## Prerequisites
 
 | Requirement                                                                                     | Purpose                                                                                                                                  |
 | :---------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
 | Arch Linux or CachyOS on an [`x86-64-v3`](glossary.md#x86-64-v3) CPU (Haswell / Zen 1 or later) | Packages in my custom repository are compiled with `-march=x86-64-v3` and crash with [`SIGILL`](glossary.md#sigill) on older processors. |
-| Any hostname                                                                                    | The hostname selects the desktop profile.                                                                                                |
-| `chezmoi`, `make`, `uv`, and `git` from the official repositories                               | Runs the palette generator and the repository checks.                                                                                    |
+| The target hostname (`optiplex` for i3, any other name for Sway)                                | The hostname selects the desktop profile.                                                                                                |
+| `chezmoi`, `make`, `uv`, `git`, and `base-devel` from the official repositories                 | Runs the palette generator and the repository checks.                                                                                    |
 | [`paru`](glossary.md#paru) from the [AUR](https://aur.archlinux.org/packages/paru)              | The onboarding script installs AUR packages with `paru` and exits `1` when it is absent.                                                 |
 | The CachyOS repository                                                                          | Supplies `helium-browser-bin` and `vesktop-bin`. The CachyOS section below covers the setup.                                             |
 
@@ -23,10 +24,10 @@ tools from the official repositories first:
 sudo pacman -S --needed chezmoi make uv git base-devel
 ```
 
-The apply compiles `launcher_dim` from source. Wayland hosts need `wayland` and
-`wayland-protocols`. X11 hosts need `libx11` and `libxext`. These packages are
-in `data/packages.json`, and `base-devel` supplies the compiler and
-`pkg-config`.
+The apply compiles `launcher_dim` from source. [Wayland](glossary.md#wayland)
+hosts need `wayland` and `wayland-protocols`. [X11](glossary.md#x11) hosts need
+`libx11` and `libxext`. These packages are in `data/packages.json`, and
+`base-devel` supplies the compiler and `pkg-config`.
 
 ### AUR helper (`paru`)
 
@@ -85,11 +86,12 @@ sudo pacman -Syu
 
 ## 2. Bootstrap the dotfiles
 
-The bootstrap target does three things, in order:
+The bootstrap target runs four steps, in order:
 
-1. Generates the derived files from `meta/palette.toml`.
-2. Installs the required packages.
-3. Deploys the configuration to `$HOME`.
+1. Writes the chosen mode to `~/.local/state/palette-mode`.
+2. Generates the derived files from `meta/palette.toml`.
+3. Installs the required packages through the onboarding script.
+4. Deploys the configuration to `$HOME` and reloads affected applications.
 
 The two bootstrap targets differ only in the mode they record.
 
@@ -107,15 +109,15 @@ cd ~/.local/share/chezmoi
 make dark
 ```
 
-## 3. Update procedure
+## Updating an existing installation
 
 An update takes two applies. `chezmoi update` pulls and applies in one step, but
 the derived files it applies were generated before the pull, so they are stale
 against the new commit. Regenerate them and apply again:
 
-1. Pull and apply: `chezmoi update`.
-2. Enter the checkout: `cd ~/.local/share/chezmoi`.
-3. Regenerate: `make palette`.
-4. Install the regenerated files: `chezmoi apply`.
+1. Pull and apply the repository changes with `chezmoi update`.
+2. Change to the checkout directory with `cd ~/.local/share/chezmoi`.
+3. Regenerate the derived palette files with `make palette`.
+4. Deploy the regenerated files with `chezmoi apply`.
 
 Step 3 uses the mode recorded in `~/.local/state/palette-mode`.

@@ -33,7 +33,7 @@ You can read the remaining pages independently after these three.
 
 | Guide                                                           | Coverage                                                                          |
 | :-------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
-| [Keybindings](desktop/keybindings.md)                           | Shared shortcuts across Sway and i3, plus laptop-only bindings                    |
+| [Keybindings](desktop/keybindings.md)                           | Shared shortcuts across Sway and i3, plus host-specific bindings                  |
 | [Shell](desktop/shell.md)                                       | Environment defaults, Vi readline mode, cache paths, and non-obvious aliases      |
 | [Applications](desktop/applications.md)                         | Theme hooks, DND bypass rules, Fontconfig priorities, and app workarounds         |
 | [Desktop entries](desktop/desktop-entries.md)                   | Local `.desktop` overrides for TUI tools, Qt6 theming, and Java tiling fixes      |
@@ -41,16 +41,16 @@ You can read the remaining pages independently after these three.
 | [Status bar](desktop/statusbar.md)                              | Waybar and Polybar modules, polling fallbacks, and the 1366px width patch         |
 | [Screenshots, lock, and idle](desktop/screenshots-lock-idle.md) | Capture shortcuts, lock screens, and idle inhibition                              |
 | [Session manager](desktop/session-manager.md)                   | Saving and restoring the desktop session at login                                 |
-| [Themes](desktop/theming.md)                                    | Live mode switching (`$mod+Shift+t`) and state persistence                        |
+| [Theming](desktop/theming.md)                                   | Live mode switching (`$mod+Shift+t`) and state persistence                        |
 | [Wallpapers](desktop/wallpapers.md)                             | The `sw` rotator, [Hald CLUT](glossary.md#hald-clut) recoloring, and cache layout |
 
 ## System
 
-| Guide                                      | Coverage                                                                                          |
-| :----------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| [Palette system](system/palette-system.md) | Generation of application configs and wallpaper [LUTs](glossary.md#clut) from `meta/palette.toml` |
-| [Background services](system/services.md)  | `systemd` user units, non-blocking session startup, and idle timers                               |
-| [Battery charge limit](system/power.md)    | Kernel charge thresholds, skipped hosts, and manual removal                                       |
-| [Calibre sync](system/calibre-sync.md)     | One-way staging and `rclone` sync from `~/Library` to Google Drive                                |
-| [Utility scripts](system/tools.md)         | Helper scripts in `~/.local/bin`, including `prettier-math` and `wlsunset-location`               |
-| [Git](system/git.md)                       | Signing, rebase defaults, and the destructive aliases                                             |
+| Guide                                      | Coverage                                                                                              |
+| :----------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| [Palette system](system/palette-system.md) | Generation of template data and `lutgen` palette lists from `meta/palette.toml`                       |
+| [Background services](system/services.md)  | `systemd` user units, non-blocking session startup, and idle timers                                   |
+| [Battery charge limit](system/power.md)    | Kernel charge thresholds, skipped hosts, and manual removal                                           |
+| [Calibre sync](system/calibre-sync.md)     | One-way staging and `rclone` sync from `~/Library` to Google Drive                                    |
+| [Utility scripts](system/tools.md)         | Helper scripts in `~/.local/bin`, including `prettier-math`, `wlsunset-location`, and `chezmoi-drift` |
+| [Git](system/git.md)                       | Signing, rebase defaults, and the destructive aliases                                                 |

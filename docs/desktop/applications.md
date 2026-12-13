@@ -7,19 +7,15 @@ notification routing, and font precedence.
 
 ## Theme synchronization hook
 
-The hook is `run_onchange_after_gtk-mode-hook.sh.tmpl`. A dark or light switch
-triggers apply, which fires the hook for applications that keep theme state
-outside plain dotfiles. Two of them require special handling.
-
-Applications that read their palette once at startup require an explicit reload,
-and each uses a different mechanism. The reliable per-application list is the
-table in
-[Mode switch behavior](../system/palette-system.md#mode-switch-behavior). This
-page documents only the two applications that require special handling.
+A mode switch runs `run_onchange_after_gtk-mode-hook.sh.tmpl` after apply to
+update applications that keep theme state outside plain dotfiles. For the full
+per-application reload table, see
+[Mode switch behavior](../system/palette-system.md#mode-switch-behavior). Two
+applications require special handling beyond configuration reloads:
 
 | Application      | Condition   | Update behavior                           |
 | :--------------- | :---------- | :---------------------------------------- |
-| GTK applications | Running     | GSettings keys are set                    |
+| GTK applications | Always      | GSettings keys are updated                |
 | Calibre          | Not running | Its UI palette configuration is rewritten |
 
 [GSettings](../glossary.md#gsettings) stores state outside the dotfiles.
@@ -46,14 +42,14 @@ The theme and icon names in this table are hand-maintained in
 ## Notifications and Do Not Disturb (`dunst`)
 
 Critical system alerts continue to appear when normal notifications are
-silenced. The bar toggles between two pause levels, and a set of sources is
-configured to bypass both.
+silenced. The bar toggles between pause levels `0` and `50`, and six
+notification sources carry a level-90 override.
 
-| Pause level | Set by               | Effect                                |
-| :---------- | :------------------- | :------------------------------------ |
-| `0`         | Normal state         | Shows every notification              |
-| `50`        | Do Not Disturb on    | Silences normal notifications         |
-| `90`        | Sources listed below | Shown even while Do Not Disturb is on |
+| Level | Scope              | Effect                                |
+| :---- | :----------------- | :------------------------------------ |
+| `0`   | Global pause level | Shows every notification              |
+| `50`  | Global pause level | Silences normal notifications         |
+| `90`  | Per-rule override  | Shown even while Do Not Disturb is on |
 
 ### Bypass sources
 
@@ -75,8 +71,8 @@ Six notification sources carry the level-90 override:
   cover, such as CJK.
 - **Code:** GeistMono Nerd Font Mono supplies glyphs missing from Geist Mono,
   without replacing the requested family.
-- **GTK applications:** Geist is used for UI text and Geist Mono for monospace
-  text.
+- **GTK applications:** Geist for UI text and Geist Mono for monospace text, set
+  through GSettings from `home/.chezmoidata.toml`.
 
 ## Other configured tools
 
