@@ -14,6 +14,9 @@ home/dot_config/prettier/docs.list
 home/dot_config/prettier/ignore
 
 meta/captures/
-meta/references/
+
+# Private architecture reference material, only the index is tracked
+architecture/references/*
+!architecture/references/README.md
 
 notes/
