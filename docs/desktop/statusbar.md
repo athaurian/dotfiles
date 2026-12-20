@@ -50,5 +50,6 @@ renderer.
 
 Upstream Polybar starts the right module block after the center block. On
 `optiplex`'s `1366×768` display, a long centered window title pushes the clock,
-DND indicator, and system tray past the right edge. The patch places the right
-block at `bar_width - right_width` instead, which keeps those modules visible.
+[DND](../glossary.md#dnd) indicator, and system tray past the right edge. The
+patch places the right block at `bar_width - right_width` instead, which keeps
+those modules visible.

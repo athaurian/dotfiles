@@ -23,11 +23,12 @@ each one, and the sections below explain the constraint it resolves.
 ### Non-blocking session startup
 
 By default, starting a unit returns only after the target and the units it pulls
-in finish starting. Both Sway and i3 run the start command during their own
-initialization, and a slow or network-dependent user unit would delay the first
-interactive frame. They start their session targets without blocking instead.
-The job is queued and the start command finishes at once, which decouples
-startup latency from the readiness of optional services.
+in finish starting. Both [Sway](../glossary.md#sway) and [i3](../glossary.md#i3)
+run the start command during their own initialization, and a slow or
+network-dependent user unit would delay the first interactive frame. They start
+their session targets without blocking instead. The job is queued and the start
+command finishes at once, which decouples startup latency from the readiness of
+optional services.
 
 ### Split idle timers
 

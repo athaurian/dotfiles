@@ -36,7 +36,7 @@ The keys written for GTK applications are:
 | `document-font-name`  | Sans font at 10 pt    | Sans font at 10 pt     |
 | `monospace-font-name` | Code font at 10 pt    | Code font at 10 pt     |
 
-The theme and icon names in this table are hand-maintained in
+I hand-maintain the theme and icon names in this table in
 `home/.chezmoidata.toml`, together with the font families used by the desktop.
 
 ## Notifications and Do Not Disturb (`dunst`)

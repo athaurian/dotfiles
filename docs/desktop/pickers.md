@@ -24,8 +24,9 @@ it.
   <img src="../images/picker-launcher.webp#only-dark" alt="The application launcher open over the desktop wallpaper.">
 </figure>
 
-The launcher searches installed `.desktop` entries, including the local TUI and
-toolkit overrides documented in [Desktop entries](desktop-entries.md).
+The launcher searches installed `.desktop` entries, including the local
+[TUI](../glossary.md#tui) and toolkit overrides documented in
+[Desktop entries](desktop-entries.md).
 
 | Binding  | Runs                                                | Confirmation |
 | :------- | :-------------------------------------------------- | :----------- |

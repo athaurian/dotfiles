@@ -71,8 +71,8 @@ tokens, use one of two paths:
 ## Failure during package installation
 
 The onboarding script reports the first unmet prerequisite and exits non-zero.
-When `paru` is missing, it installs the repository packages first and then exits
-`1`. Each message identifies a distinct failure:
+When [`paru`](glossary.md#paru) is missing, it installs the repository packages
+first and then exits `1`. Each message identifies a distinct failure:
 
 | Message                                               | Cause                                        | Corrective action                                                                                       |
 | :---------------------------------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------------------ |

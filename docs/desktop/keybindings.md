@@ -1,10 +1,10 @@
 # Keybindings
 
-`$mod` is bound to the `Super` (Windows) key. Sway on `thinkpad` and i3 on
-`optiplex` include the same shared bindings from
-`~/.config/wm/keybindings.conf`. Each window manager config keeps bindings that
-depend on its host, display server, or window-manager-specific `bindsym` flags.
-The tables mirror that split, with the shared set first.
+`$mod` is bound to the `Super` (Windows) key. [Sway](../glossary.md#sway) on
+`thinkpad` and [i3](../glossary.md#i3) on `optiplex` include the same shared
+bindings from `~/.config/wm/keybindings.conf`. Each window manager config keeps
+bindings that depend on its host, display server, or window-manager-specific
+`bindsym` flags. The tables mirror that split, with the shared set first.
 
 ## Shared bindings
 

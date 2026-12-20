@@ -19,15 +19,16 @@ The overrides address four problems:
 
 Each override changes one launch property of a system entry.
 
-| Entry                                            | Override                                                  | Effect                                                                 |
-| :----------------------------------------------- | :-------------------------------------------------------- | :--------------------------------------------------------------------- |
-| `btop.desktop`, `nvim.desktop`, `zellij.desktop` | Launch the TUI inside `kitty`. `btop` sets `--title=btop` | Terminal launching for the TUI applications                            |
-| `org.keepassxc.KeePassXC.desktop`                | Prepends `env QT_QPA_PLATFORMTHEME=qt6ct` to `Exec=`      | Keeps the Qt palette correct                                           |
-| `logisim-evolution.desktop`                      | Sets `_JAVA_AWT_WM_NONREPARENTING=1`                      | Makes Java menus render in tiling managers                             |
-| `calibre-gui.desktop`                            | Redirects `Exec` to the `calibre-desktop` wrapper         | Stops the Calibre server before the GUI starts and restarts it on exit |
+| Entry                                            | Override                                                                        | Effect                                                                 |
+| :----------------------------------------------- | :------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
+| `btop.desktop`, `nvim.desktop`, `zellij.desktop` | Launch the [TUI](../glossary.md#tui) inside `kitty`. `btop` sets `--title=btop` | Terminal launching for the TUI applications                            |
+| `org.keepassxc.KeePassXC.desktop`                | Prepends `env QT_QPA_PLATFORMTHEME=qt6ct` to `Exec=`                            | Keeps the Qt palette correct                                           |
+| `logisim-evolution.desktop`                      | Sets `_JAVA_AWT_WM_NONREPARENTING=1`                                            | Makes Java menus render in tiling managers                             |
+| `calibre-gui.desktop`                            | Redirects `Exec` to the `calibre-desktop` wrapper                               | Stops the Calibre server before the GUI starts and restarts it on exit |
 
-The `btop` window identifier is functional, not cosmetic. Sway matches the
-`^btop$` title, and i3 matches the `btop` instance, against a window rule that
+The `btop` window identifier is functional, not cosmetic.
+[Sway](../glossary.md#sway) matches the `^btop$` title, and
+[i3](../glossary.md#i3) matches the `btop` instance, against a window rule that
 centers the terminal.
 
 KeePassXC starts from [D-Bus](../glossary.md#d-bus) activation or from a desktop
@@ -40,8 +41,8 @@ i3.
 
 ## Default applications (`mimeapps.list`)
 
-The defaults file assigns an application to each MIME type. These are the common
-categories:
+The defaults file assigns an application to each [MIME](../glossary.md#mime)
+type. These are the common categories:
 
 | Content               | Default application |
 | :-------------------- | :------------------ |

@@ -2,9 +2,9 @@
 
 Captures are copied to the clipboard. With `satty`, the edited image is also
 saved to `~/Pictures/Screenshots/` with a timestamped filename when you save it.
-The i3 Flameshot capture saves directly. Capture commands differ between
-profiles because [Wayland](../glossary.md#wayland) and [X11](../glossary.md#x11)
-expose different window-information interfaces.
+The [i3](../glossary.md#i3) Flameshot capture saves directly. Capture commands
+differ between profiles because [Wayland](../glossary.md#wayland) and
+[X11](../glossary.md#x11) expose different window-information interfaces.
 
 ## Shortcuts
 
@@ -21,10 +21,10 @@ expose different window-information interfaces.
 Both profiles derive the focused window's rectangle from the window manager, but
 they use different interfaces and capture tools.
 
-| Machine    | Geometry source                                   | Capture tool                    | Interaction                                   |
-| :--------- | :------------------------------------------------ | :------------------------------ | :-------------------------------------------- |
-| `thinkpad` | Sway window tree from `swaymsg -t get_tree`       | `grim` on the focused rectangle | Captures directly. No region-selection prompt |
-| `optiplex` | `xdotool getactivewindow` and `getwindowgeometry` | `flameshot gui -c --region`     | Opens Flameshot on the supplied rectangle     |
+| Machine    | Geometry source                                                    | Capture tool                    | Interaction                                   |
+| :--------- | :----------------------------------------------------------------- | :------------------------------ | :-------------------------------------------- |
+| `thinkpad` | [Sway](../glossary.md#sway) window tree from `swaymsg -t get_tree` | `grim` on the focused rectangle | Captures directly. No region-selection prompt |
+| `optiplex` | `xdotool getactivewindow` and `getwindowgeometry`                  | `flameshot gui -c --region`     | Opens Flameshot on the supplied rectangle     |
 
 ## Lock screen
 

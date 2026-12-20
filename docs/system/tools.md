@@ -1,13 +1,41 @@
 # Utility scripts
 
-The helper scripts in `home/dot_local/bin/` are installed to `~/.local/bin`.
-They cover three areas.
+This table lists every deployed script, and the sections after it explain the
+ones with nontrivial behavior.
 
-| Group                        | Purpose                                                           |
-| :--------------------------- | :---------------------------------------------------------------- |
-| Markdown formatting wrappers | Protect LaTeX math spans from the pinned Prettier                 |
-| Runtime and session helpers  | Resolve location coordinates and host-specific binaries at launch |
-| Drift monitoring             | Detect, classify, and review `chezmoi` configuration drift        |
+| Script                                           | Purpose                                                                                                                                             |
+| :----------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backup`                                         | Snapshots the configured targets into the restic repository on Google Drive, prunes old snapshots, and on `thinkpad` refreshes the recovery bundle. |
+| `backup-failure`                                 | Writes a failure timestamp to the backup state file and sends a critical notification.                                                              |
+| `backup-home`, `backup-optiplex`                 | Host-named aliases for `backup`.                                                                                                                    |
+| `backup-home-failure`, `backup-optiplex-failure` | Host-named aliases for `backup-failure`.                                                                                                            |
+| `calibre-books-export`                           | Exports the Calibre archive to `gdrive:Books` as flat files plus a manifest. Accepts `--dry-run` and `--server`.                                    |
+| `calibre-desktop`                                | Stops `calibre-server.service` while the Calibre desktop application runs, then restores its previous state.                                        |
+| `calibre-drive-sync`                             | Mirrors the Calibre library to Google Drive as a flat directory. Accepts `--dry-run`.                                                               |
+| `calibre-sync-netmon`                            | Starts `calibre-sync.service` after NetworkManager reports a connection, with a 120-second cooldown.                                                |
+| `chezmoi-drift`                                  | Detects, classifies, and reviews [`chezmoi`](../glossary.md#chezmoi) configuration drift.                                                           |
+| `consolidate-agents`                             | Consolidates `AGENTS.md` and related documentation into one Markdown file. `-o` sets the output path.                                               |
+| `cycle-scratchpad`                               | Cycles scratchpad windows, hiding the focused one or showing the next hidden one.                                                                   |
+| `dl`                                             | Downloads one URL with `yt-dlp` as an MP4 with thumbnail, English subtitles, and metadata.                                                          |
+| `format-docs`                                    | Formats the files in `~/.config/prettier/docs.list` through `prettier-math`.                                                                        |
+| `format-vault`                                   | Formats the Obsidian vault through `prettier-math`.                                                                                                 |
+| `mpris`                                          | Follows `playerctl` output and a periodic poll, and renders media state for Waybar or Polybar.                                                      |
+| `opencode-maintenance`                           | Prunes old OpenCode sessions and rotates the log. `--days` sets the age cutoff and `--dry-run` previews.                                            |
+| `palette-mode`                                   | Prints the palette mode, or switches it with `dark`, `light`, or `toggle`, and applies the change from the checkout.                                |
+| `power-control`                                  | Confirms and performs `poweroff`, `reboot`, `suspend`, or `logout`, saving the session first.                                                       |
+| `prettier-math`                                  | Runs Prettier with LaTeX math spans protected.                                                                                                      |
+| `refresh-recovery`                               | Rebuilds the recovery bundle in `~/Documents/recovery` and uploads it to `gdrive:Recovery`.                                                         |
+| `session-restore-prompt`                         | Offers to restore the saved session at login, with a three-second picker timeout.                                                                   |
+| `sw`                                             | Rotates, recolors, and applies wallpapers. See [Wallpapers](../desktop/wallpapers.md).                                                              |
+| `toggle-clipboard`                               | Shows or hides the clipboard terminal scratchpad.                                                                                                   |
+| `toggle-drop-term`                               | Shows or hides the drop-down terminal scratchpad.                                                                                                   |
+| `toggle-floating`                                | Toggles the focused window between tiled and floating.                                                                                              |
+| `toggle-password-manager`                        | Shows or hides the KeePassXC scratchpad.                                                                                                            |
+| `toggle-topgrade`                                | Shows or hides the topgrade terminal scratchpad.                                                                                                    |
+| `wlsunset-location`                              | Writes `~/.config/wlsunset.env` from coordinates, GeoClue2, or IP geolocation.                                                                      |
+| `wrapper-browser`                                | Resolves `$BROWSER` or the first installed browser at launch.                                                                                       |
+| `wrapper-polkit`                                 | Starts the first available Polkit authentication agent.                                                                                             |
+| `wrapper-topgrade`                               | Runs `topgrade`, then signals the status bar update modules.                                                                                        |
 
 ## `prettier-math`, `format-docs`, and `format-vault`
 

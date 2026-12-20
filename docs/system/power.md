@@ -1,7 +1,7 @@
 # Battery charge limit
 
 Thresholds apply only where the kernel exposes writable charge attributes. Other
-hosts are skipped when the attributes are absent. The configuration uses two
+hosts are skipped when the attributes are absent. My configuration uses two
 values and two attributes.
 
 | Threshold | Value | Kernel attribute                 |
@@ -49,8 +49,9 @@ exits early in these cases:
 ## Changing the limit
 
 Edit the start (`75`) and end (`80`) thresholds in
-`data/charge-threshold/charge-threshold` at the `chezmoi` checkout root
-(`~/.local/share/chezmoi`), then apply:
+`data/charge-threshold/charge-threshold` at the
+[`chezmoi`](../glossary.md#chezmoi) checkout root (`~/.local/share/chezmoi`),
+then apply:
 
 ```bash
 chezmoi apply

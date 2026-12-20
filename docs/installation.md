@@ -7,13 +7,13 @@ done.
 
 ## Prerequisites
 
-| Requirement                                                                                     | Purpose                                                                                                                                  |
-| :---------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
-| Arch Linux or CachyOS on an [`x86-64-v3`](glossary.md#x86-64-v3) CPU (Haswell / Zen 1 or later) | Packages in my custom repository are compiled with `-march=x86-64-v3` and crash with [`SIGILL`](glossary.md#sigill) on older processors. |
-| The target hostname (`optiplex` for i3, any other name for Sway)                                | The hostname selects the desktop profile.                                                                                                |
-| `chezmoi`, `make`, `uv`, `git`, and `base-devel` from the official repositories                 | Runs the palette generator and the repository checks.                                                                                    |
-| [`paru`](glossary.md#paru) from the [AUR](https://aur.archlinux.org/packages/paru)              | The onboarding script installs AUR packages with `paru` and exits `1` when it is absent.                                                 |
-| The CachyOS repository                                                                          | Supplies `helium-browser-bin` and `vesktop-bin`. The CachyOS section below covers the setup.                                             |
+| Requirement                                                                                            | Purpose                                                                                                                                  |
+| :----------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| Arch Linux or CachyOS on an [`x86-64-v3`](glossary.md#x86-64-v3) CPU (Haswell / Zen 1 or later)        | Packages in my custom repository are compiled with `-march=x86-64-v3` and crash with [`SIGILL`](glossary.md#sigill) on older processors. |
+| The target hostname (`optiplex` for [i3](glossary.md#i3), any other name for [Sway](glossary.md#sway)) | The hostname selects the desktop profile.                                                                                                |
+| [`chezmoi`](glossary.md#chezmoi), `make`, `uv`, `git`, and `base-devel` from the official repositories | Runs the palette generator and the repository checks.                                                                                    |
+| [`paru`](glossary.md#paru) from the [AUR](https://aur.archlinux.org/packages/paru)                     | The onboarding script installs AUR packages with `paru` and exits `1` when it is absent.                                                 |
+| The CachyOS repository                                                                                 | Supplies `helium-browser-bin` and `vesktop-bin`. The CachyOS section below covers the setup.                                             |
 
 [Machines](machines.md) explains how the hostname selects a profile.
 

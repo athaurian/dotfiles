@@ -1,6 +1,6 @@
 # Shell
 
-Bash is the login and interactive shell on both machines. The configuration sets
+Bash is the login and interactive shell on both machines. My configuration sets
 readline behavior, environment defaults, and a small number of helpers.
 
 ## Environment and readline behavior
@@ -51,10 +51,10 @@ Standard shortcuts are kept in a separate file from the main startup file.
 
 The helpers below have non-obvious or destructive behavior.
 
-| Command    | Behavior                                                                                                                             |
-| :--------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| `cat`      | Aliased to `bat --theme=ansi` so syntax highlighting follows the terminal's current light/dark ANSI palette                          |
-| `czp`      | Applies the `chezmoi` configuration and replaces the current shell so that the new environment takes effect                          |
-| `hdel`     | **Destructive:** Deletes `~/.bash_history` after confirmation and replaces the current shell so that the old history is not reloaded |
-| `bak FILE` | Copies `FILE` to `FILE.bak.YYYYmmdd_HHMMSS`                                                                                          |
-| `mkcd DIR` | Creates `DIR` (including parent directories) and changes into it                                                                     |
+| Command    | Behavior                                                                                                                              |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| `cat`      | Aliased to `bat --theme=ansi` so syntax highlighting follows the terminal's current light/dark [ANSI](../glossary.md#ansi) palette    |
+| `czp`      | Applies the [`chezmoi`](../glossary.md#chezmoi) configuration and replaces the current shell so that the new environment takes effect |
+| `hdel`     | **Destructive:** Deletes `~/.bash_history` after confirmation and replaces the current shell so that the old history is not reloaded  |
+| `bak FILE` | Copies `FILE` to `FILE.bak.YYYYmmdd_HHMMSS`                                                                                           |
+| `mkcd DIR` | Creates `DIR` (including parent directories) and changes into it                                                                      |

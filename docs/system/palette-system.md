@@ -1,9 +1,9 @@
 # Palette system
 
 `meta/palette.toml` defines almost every desktop color. It defines semantic
-tokens for the interface and for the ANSI terminal slots in both `dark` and
-`light` modes. Downstream consumers read the tokens from derived files, not from
-the source.
+tokens for the interface and for the [ANSI](../glossary.md#ansi) terminal slots
+in both `dark` and `light` modes. Downstream consumers read the tokens from
+derived files, not from the source.
 
 <figure class="screenshot">
   <img src="../images/palette.webp" alt="A reference card showing every palette color token and hex value for dark and light modes.">
@@ -44,8 +44,8 @@ Four terms have fixed meanings on this page and its neighbors.
 ### Mode switch behavior
 
 Both targets run the same sequence and differ only in the mode they record. Run
-them from the `chezmoi` checkout. The stages are ordered, and a failure stops
-the run at the failing stage:
+them from the [`chezmoi`](../glossary.md#chezmoi) checkout. The stages are
+ordered, and a failure stops the run at the failing stage:
 
 1. Write the chosen mode to `~/.local/state/palette-mode`.
 2. Regenerate the palette data for that mode with `meta/palette.py`.
@@ -62,15 +62,15 @@ during the apply. The remaining stages separate file generation from process
 reload. An application that keeps a palette in memory requires a signal, not a
 rewritten configuration file.
 
-| Application                         | Update behavior                                                        |
-| :---------------------------------- | :--------------------------------------------------------------------- |
-| GTK applications                    | [GSettings](../glossary.md#gsettings) keys for theme, icons, and fonts |
-| Calibre                             | Its UI palette configuration, only while the app is closed             |
-| Wallpaper                           | Recolored through `sw --restore`                                       |
-| Sway, i3, Waybar, Polybar           | Reload their updated configuration files                               |
-| `kitty`                             | Repaints open windows on `SIGUSR1`                                     |
-| `dunst`                             | Reloads its configuration                                              |
-| `picom` ([X11](../glossary.md#x11)) | Restarts with the updated configuration                                |
+| Application                                                           | Update behavior                                                        |
+| :-------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| GTK applications                                                      | [GSettings](../glossary.md#gsettings) keys for theme, icons, and fonts |
+| Calibre                                                               | Its UI palette configuration, only while the app is closed             |
+| Wallpaper                                                             | Recolored through `sw --restore`                                       |
+| [Sway](../glossary.md#sway), [i3](../glossary.md#i3), Waybar, Polybar | Reload their updated configuration files                               |
+| `kitty`                                                               | Repaints open windows on `SIGUSR1`                                     |
+| `dunst`                                                               | Reloads its configuration                                              |
+| `picom` ([X11](../glossary.md#x11))                                   | Restarts with the updated configuration                                |
 
 Calibre is guarded because it rewrites its own configuration on exit. An edit
 made while a window is open would be lost.

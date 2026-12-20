@@ -1,6 +1,6 @@
 # Git
 
-The Git configuration applies to every repository on both machines. It sets up a
+My Git configuration applies to every repository on both machines. It sets up a
 verifiable identity, a rebase-oriented workflow, and short aliases for routine
 commands.
 

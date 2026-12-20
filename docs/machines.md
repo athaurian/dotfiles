@@ -1,14 +1,15 @@
 # Machines
 
-The `chezmoi` source tree targets two machines. The hostname selects the
-profile. Any hostname other than `optiplex` resolves to `thinkpad`.
+My [`chezmoi`](glossary.md#chezmoi) source tree targets two machines. The
+hostname selects the profile. Any hostname other than `optiplex` resolves to
+`thinkpad`.
 
-- **`thinkpad` (ThinkPad L14 Gen 1):** Runs Sway on
+- **`thinkpad` (ThinkPad L14 Gen 1):** Runs [Sway](glossary.md#sway) on
   [Wayland](glossary.md#wayland). This is the default profile.
 - **`optiplex` (Dell OptiPlex 5060):** Carries an NVIDIA GeForce GT 630 (rev. 2)
   on the legacy proprietary driver branch. Because Wayland sessions were
-  unreliable on that combination in my testing, the `optiplex` profile uses i3
-  on [X11](glossary.md#x11).
+  unreliable on that combination in my testing, the `optiplex` profile uses
+  [i3](glossary.md#i3) on [X11](glossary.md#x11).
 
 ## Differences between `thinkpad` and `optiplex`
 
